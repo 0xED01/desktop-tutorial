@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.SudokuPro" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="splash_bg">#F4F6FA</color>
+    <color name="splash_bg_dark">#0E1116</color>
+    <color name="ic_bg">#2F5BEA</color>
+</resources>
