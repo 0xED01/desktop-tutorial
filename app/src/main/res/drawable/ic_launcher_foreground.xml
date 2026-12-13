@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 山 -->
+    <path android:fillColor="#FF6FBF73"
+        android:pathData="M24,76 L46,40 L56,54 L64,44 L84,76 Z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M46,40 L52,50 L48,48 L44,52 L42,47 Z" />
+    <!-- 轨迹 -->
+    <path android:strokeColor="#FFFFC107" android:strokeWidth="3"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M30,82 Q44,70 52,74 T72,66 L80,58" />
+    <path android:fillColor="#FF4CAF50" android:pathData="M30,82 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#FFF44336" android:pathData="M80,58 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
