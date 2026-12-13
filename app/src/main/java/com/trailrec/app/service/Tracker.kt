@@ -29,4 +29,8 @@ data class GpsInfo(
 object Tracker {
     val rec = MutableStateFlow(RecInfo())
     val gps = MutableStateFlow(GpsInfo())
+
+    /** 当前负责更新 gps 状态的 GPS 来源（待机预览或记录服务），避免互相覆盖 */
+    @Volatile
+    var gpsOwner: Any? = null
 }

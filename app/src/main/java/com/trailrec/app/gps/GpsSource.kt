@@ -37,7 +37,7 @@ class GpsSource(
         override fun onLocationChanged(location: Location) = handle(location)
         override fun onProviderEnabled(provider: String) {}
         override fun onProviderDisabled(provider: String) {
-            Tracker.gps.update { it.copy(hasFix = false) }
+            if (Tracker.gpsOwner === this@GpsSource) Tracker.gps.update { it.copy(hasFix = false) }
         }
         @Deprecated("Deprecated in Java")
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
@@ -47,7 +47,9 @@ class GpsSource(
         override fun onSatelliteStatusChanged(status: GnssStatus) {
             var used = 0
             for (i in 0 until status.satelliteCount) if (status.usedInFix(i)) used++
-            Tracker.gps.update { it.copy(satUsed = used, satVisible = status.satelliteCount) }
+            if (Tracker.gpsOwner === this@GpsSource) {
+                Tracker.gps.update { it.copy(satUsed = used, satVisible = status.satelliteCount) }
+            }
         }
     }
 
@@ -61,6 +63,8 @@ class GpsSource(
         stop()
         val t = HandlerThread("gps").apply { start() }
         thread = t
+        Tracker.gpsOwner = this
+        Tracker.gps.value = GpsInfo(active = true)
         val h = Handler(t.looper)
         return try {
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, intervalMs, 0f, listener, t.looper)
@@ -74,7 +78,6 @@ class GpsSource(
             } catch (e: Exception) {
                 Log.w(TAG, "nmea", e)
             }
-            Tracker.gps.update { it.copy(active = true) }
             true
         } catch (e: Exception) {
             Log.e(TAG, "start gps failed", e)
@@ -95,7 +98,10 @@ class GpsSource(
         }
         t.quitSafely()
         thread = null
-        Tracker.gps.value = GpsInfo(active = false)
+        if (Tracker.gpsOwner === this) {
+            Tracker.gpsOwner = null
+            Tracker.gps.value = GpsInfo(active = false)
+        }
     }
 
     private fun handle(l: Location) {
@@ -103,13 +109,16 @@ class GpsSource(
         val ageMs = (SystemClock.elapsedRealtimeNanos() - l.elapsedRealtimeNanos) / 1_000_000
         if (ageMs > 10_000) return
         val alt = mslAltitude(l)
-        Tracker.gps.update {
-            it.copy(
-                hasFix = true,
-                accuracy = if (l.hasAccuracy()) l.accuracy else null,
-                altitude = alt,
-                fixAt = SystemClock.elapsedRealtime(),
-            )
+        if (Tracker.gpsOwner === this) {
+            Tracker.gps.update {
+                it.copy(
+                    active = true,
+                    hasFix = true,
+                    accuracy = if (l.hasAccuracy()) l.accuracy else null,
+                    altitude = alt ?: it.altitude, // 偶尔没有海拔时继续显示上一次的
+                    fixAt = SystemClock.elapsedRealtime(),
+                )
+            }
         }
         onFix(l, alt)
     }
@@ -119,8 +128,7 @@ class GpsSource(
      * 优先用系统离线大地水准面模型（Android 14+）换算，其次用 NMEA GGA 中的海拔，最后才用原始值。
      */
     private fun mslAltitude(l: Location): Double? {
-        if (!l.hasAltitude()) return null
-        if (Build.VERSION.SDK_INT >= 34) {
+        if (Build.VERSION.SDK_INT >= 34 && l.hasAltitude()) {
             try {
                 if (!l.hasMslAltitude()) {
                     val c = (converter ?: android.location.altitude.AltitudeConverter().also { converter = it })
@@ -134,7 +142,7 @@ class GpsSource(
         }
         val g = ggaAlt
         if (g != null && SystemClock.elapsedRealtime() - ggaAt < 3_000) return g
-        return l.altitude
+        return if (l.hasAltitude()) l.altitude else null
     }
 
     private fun parseNmea(msg: String) {

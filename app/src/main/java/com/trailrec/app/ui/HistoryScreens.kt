@@ -151,8 +151,9 @@ fun DetailScreen(vm: MainViewModel, id: Long, onBack: () -> Unit) {
                     if (uri == null) {
                         Toast.makeText(ctx, "生成文件失败", Toast.LENGTH_LONG).show(); return@launch
                     }
+                    // 用 */* 让所有能接收文件的 App（微信、两步路、奥维等）都出现在列表里
                     val send = Intent(Intent.ACTION_SEND)
-                        .setType("application/gpx+xml")
+                        .setType("*/*")
                         .putExtra(Intent.EXTRA_STREAM, uri)
                         .putExtra(Intent.EXTRA_SUBJECT, t.name)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
