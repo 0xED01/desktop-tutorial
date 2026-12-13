@@ -36,6 +36,11 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
 .filebtn{position:relative;overflow:hidden;font-size:13px;color:var(--muted)}
 .filebtn input{position:absolute;inset:0;opacity:0;font-size:40px}
 .chip{font-family:var(--mono);font-size:12px;padding:7px 9px}
+.sw{display:flex;gap:6px;align-items:center}
+.sw button{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg) inset}
+#bPen.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#bFlip{font-weight:600}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tools button{padding:9px 4px;font-size:13px}
 /* result sheet */
@@ -65,6 +70,20 @@ button.primary{background:var(--accent);color:var(--accent-ink);border-color:var
       <div class="seg" role="group" aria-label="手势作用对象">
         <button id="mOld" class="on">拖旧图</button><button id="mView">移画面</button>
       </div>
+    </div>
+    <div class="row" id="drawRow">
+      <button id="bPen" aria-pressed="false">画笔</button>
+      <div class="sw" role="group" aria-label="画笔颜色">
+        <button data-c="#ff453a" class="on" style="background:#ff453a" aria-label="红色"></button>
+        <button data-c="#ffd60a" style="background:#ffd60a" aria-label="黄色"></button>
+        <button data-c="#40c8e0" style="background:#40c8e0" aria-label="蓝色"></button>
+        <button data-c="#ffffff" style="background:#ffffff" aria-label="白色"></button>
+      </div>
+      <button id="bThick" aria-label="线条粗细">粗</button>
+      <button id="bUndoS">撤销一笔</button>
+      <button id="bClear">清空</button>
+      <span class="grow"></span>
+      <button id="bFlip" class="primary">⇄ 切到 1974</button>
     </div>
     <div class="tools">
       <button id="bPick">加对应点</button>
@@ -105,7 +124,7 @@ const PRESET=[12.701098731642668, -0.5961556597414792, 0.5961556597414792, 12.70
 let usePreset=true;
 const BASE_W=2576,BASE_H=1724,ROI=[1690,990,2140,1345]; // 2025 coverage inside the 1974 frame, in the shared-file pixel grid
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d'), stage=document.getElementById('stage'), hint=document.getElementById('hint');
-const S={old:null,oldGray:null,neu:null,neuGray:null,gray:false,T:new DOMMatrix(),V:new DOMMatrix(),alpha:.55,mode:'old',pick:null,oldMap:new DOMMatrix(),pairs:[],tps:null,warp:null,dpr:Math.min(2,window.devicePixelRatio||1)};
+const S={old:null,oldGray:null,neu:null,neuGray:null,gray:false,T:new DOMMatrix(),V:new DOMMatrix(),alpha:.55,mode:'old',pick:null,oldMap:new DOMMatrix(),pairs:[],tps:null,warp:null,pen:false,penColor:'#ff453a',penThick:false,strokes:[],cur:null,dpr:Math.min(2,window.devicePixelRatio||1)};
 const $=id=>document.getElementById(id);
 const WS=1; // warped old canvas scale relative to new-image pixels
 
@@ -176,6 +195,7 @@ function draw(){
   const sc=vScale()*S.dpr;
   if(S.neu){setM(base);ctx.strokeStyle='rgba(111,194,160,.9)';ctx.lineWidth=1.5/sc;ctx.strokeRect(0,0,S.neu.width,S.neu.height)}
   if(!S.warp){const mo=base.multiply(S.T),k=sc*Math.hypot(S.T.a,S.T.b);setM(mo);ctx.strokeStyle='rgba(224,168,74,.8)';ctx.lineWidth=1.5/k;ctx.setLineDash([6/k]);ctx.strokeRect(0,0,S.old.width,S.old.height);ctx.setLineDash([])}
+  if(S.strokes.length||S.cur){setM(base);paintStrokes(ctx,S.cur?[...S.strokes,S.cur]:S.strokes)}
   if(S.pick||S.showPts){
     ctx.setTransform(1,0,0,1,0,0);const D=S.dpr;
     const mark=(p,label,col,big)=>{const q=base.transformPoint(new DOMPoint(p.x,p.y)),R=(big?13:8)*D;ctx.beginPath();ctx.arc(q.x,q.y,R,0,7);ctx.strokeStyle=col;ctx.lineWidth=2*D;ctx.stroke();ctx.beginPath();ctx.moveTo(q.x-R-8*D,q.y);ctx.lineTo(q.x-3*D,q.y);ctx.moveTo(q.x+3*D,q.y);ctx.lineTo(q.x+R+8*D,q.y);ctx.moveTo(q.x,q.y-R-8*D);ctx.lineTo(q.x,q.y-3*D);ctx.moveTo(q.x,q.y+3*D);ctx.lineTo(q.x,q.y+R+8*D);ctx.lineWidth=1*D;ctx.stroke();if(label){ctx.fillStyle=col;ctx.font=`${12*D}px sans-serif`;ctx.fillText(label,q.x+R+3*D,q.y-R)}};
@@ -197,18 +217,23 @@ function updateHint(){
 // ---------- gestures ----------
 const P=new Map();let tapStart=null;
 function local(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,local(e));tapStart=P.size===1?{...local(e),t:Date.now(),moved:false}:null});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,local(e));tapStart=P.size===1?{...local(e),t:Date.now(),moved:false}:null;
+  if(S.pen&&!S.pick&&P.size===1&&e.button===0){const w=S.V.inverse().transformPoint(new DOMPoint(local(e).x,local(e).y));S.cur={c:S.penColor,w:(S.penThick?7:3.5)/vScale(),pts:[[w.x,w.y]]};draw()}
+  else if(S.cur){S.cur=null;draw()}});
 cv.addEventListener('pointermove',e=>{
   if(!P.has(e.pointerId))return;
   const prev=[...P.values()].map(p=>({...p}));P.set(e.pointerId,local(e));const now=[...P.values()];
   if(tapStart&&Math.hypot(now[0].x-tapStart.x,now[0].y-tapStart.y)>8)tapStart.moved=true;
+  if(S.cur&&now.length===1){const q=local(e),w=S.V.inverse().transformPoint(new DOMPoint(q.x,q.y)),l=S.cur.pts[S.cur.pts.length-1];if(Math.hypot(w.x-l[0],w.y-l[1])*vScale()>1.5)S.cur.pts.push([w.x,w.y]);draw();return}
+  if(S.pen&&now.length===1&&!(e.buttons&6))return;
   gesture(prev,now);draw();
 });
-function end(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(tapStart&&!tapStart.moved&&Date.now()-tapStart.t<600&&S.pick)handlePick(tapStart);tapStart=null}
-cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);tapStart=null});
+function end(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(S.cur){const s=S.cur;S.cur=null;if(s.pts.length===1)s.pts.push([s.pts[0][0]+.01,s.pts[0][1]]);S.strokes.push(s);saveStrokes();draw();tapStart=null;return}if(tapStart&&!tapStart.moved&&Date.now()-tapStart.t<600&&S.pick)handlePick(tapStart);tapStart=null}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',e=>{P.delete(e.pointerId);tapStart=null;if(S.cur){S.cur=null;draw()}});
 cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e),k=Math.exp(-e.deltaY*.0015);S.V=new DOMMatrix().translate(p.x,p.y).scale(k).translate(-p.x,-p.y).multiply(S.V);draw()},{passive:false});
 function gesture(a,b){
-  const moveOld=S.mode==='old'&&!S.pick&&!S.pairs.length;
+  const moveOld=S.mode==='old'&&!S.pick&&!S.pairs.length&&!S.pen;
   if(b.length===1){const dx=b[0].x-a[0].x,dy=b[0].y-a[0].y;
     if(moveOld){const s=vScale();S.T=new DOMMatrix().translate(dx/s,dy/s).multiply(S.T)}else S.V=new DOMMatrix().translate(dx,dy).multiply(S.V)}
   else if(b.length>=2){
@@ -222,6 +247,25 @@ function flash(msg,ms=3500){hint.innerHTML=msg;hint.hidden=false;clearTimeout(fl
 $('mOld').onclick=()=>{if(S.pairs.length){flash('已经在用对应点对齐，手势只用来移动画面。想重新手动拖，请先按“复位”。');return}S.mode='old';$('mOld').classList.add('on');$('mView').classList.remove('on')};
 $('mView').onclick=()=>{S.mode='view';$('mView').classList.add('on');$('mOld').classList.remove('on')};
 function setViewMode(){S.mode='view';$('mView').classList.add('on');$('mOld').classList.remove('on')}
+
+// ---------- drawing ----------
+function paintStrokes(x,list){x.lineCap='round';x.lineJoin='round';
+  for(const s of list){if(s.pts.length<2)continue;x.beginPath();x.moveTo(s.pts[0][0],s.pts[0][1]);for(let i=1;i<s.pts.length;i++)x.lineTo(s.pts[i][0],s.pts[i][1]);
+    x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=s.w*1.9;x.stroke();x.strokeStyle=s.c;x.lineWidth=s.w;x.stroke()}}
+const SKEY='laojia-strokes-v1';
+function saveStrokes(){try{localStorage.setItem(SKEY,JSON.stringify(S.strokes))}catch(e){}$('bUndoS').disabled=$('bClear').disabled=!S.strokes.length}
+function loadStrokes(){try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');if(Array.isArray(v))S.strokes=v}catch(e){}$('bUndoS').disabled=$('bClear').disabled=!S.strokes.length}
+let clearArmed=null;
+$('bPen').onclick=()=>{S.pen=!S.pen;$('bPen').classList.toggle('on',S.pen);$('bPen').setAttribute('aria-pressed',S.pen);$('bPen').textContent=S.pen?'画笔：开':'画笔';
+  if(S.pen){if(S.pick)$('bPick').click();setViewMode();flash('画笔已打开：<b>拖动画线</b>，双指缩放、移动画面（电脑上用滚轮缩放、右键拖动画面）。画好后按 <b>⇄</b> 或空格键切换新旧对比。',6000)}};
+document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{S.penColor=b.dataset.c;document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));if(!S.pen)$('bPen').click()});
+$('bThick').onclick=()=>{S.penThick=!S.penThick;$('bThick').textContent=S.penThick?'细':'粗';$('bThick').classList.toggle('on',S.penThick)};
+$('bUndoS').onclick=()=>{S.strokes.pop();saveStrokes();draw()};
+$('bClear').onclick=()=>{if(!S.strokes.length)return;if(clearArmed){clearTimeout(clearArmed);clearArmed=null;S.strokes=[];saveStrokes();draw();$('bClear').textContent='清空';return}
+  $('bClear').textContent='再点一次清空';clearArmed=setTimeout(()=>{clearArmed=null;$('bClear').textContent='清空'},2500)};
+function updateFlip(){$('bFlip').textContent=S.alpha>.5?'⇄ 切到 2025':'⇄ 切到 1974'}
+$('bFlip').onclick=()=>setAlpha(S.alpha>.5?0:100);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&$('result').hidden){e.preventDefault();setAlpha(S.alpha>.5?0:100)}});
 
 // ---------- control points ----------
 function handlePick(pt){
@@ -247,7 +291,7 @@ $('bUndo').onclick=()=>{if(S.pick&&S.pick.stage===1){S.pick={stage:0};updateHint
 $('bGray').onclick=()=>{S.gray=!S.gray;$('bGray').classList.toggle('on',S.gray);draw()};
 function loadPreset(){S.pairs=usePreset?PRESET_PAIRS.map(p=>{const o=S.oldMap.transformPoint(new DOMPoint(p[0],p[1]));return{o:{x:o.x,y:o.y},n:{x:p[2],y:p[3]},auto:p[4]===1}}):[]}
 $('bReset').onclick=()=>{S.pick=null;$('bPick').classList.remove('on');$('bPick').textContent='加对应点';resetT();loadPreset();refit();fitView();updateHint();draw()};
-function setAlpha(v){S.alpha=v/100;$('alpha').value=v;$('alphaVal').textContent=v+'%';draw()}
+function setAlpha(v){S.alpha=v/100;$('alpha').value=v;$('alphaVal').textContent=v+'%';updateFlip();draw()}
 $('alpha').oninput=e=>setAlpha(+e.target.value);
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setAlpha(+b.dataset.a));
 function readFile(inp,cb){inp.onchange=()=>{const f=inp.files[0];if(!f)return;const u=URL.createObjectURL(f);loadImg(u).then(c=>{cb(c);URL.revokeObjectURL(u);usePreset=false;S.pairs=[];resetT();refit();fitView();draw()}).catch(()=>flash('这张图读不出来，换一张 JPG/PNG 试试。'));inp.value=''}}
@@ -283,7 +327,9 @@ function overlapRect(){
 let R=null;
 function render(src,rc,f,isOld){const c=document.createElement('canvas');c.width=Math.round((rc.x1-rc.x0)*f);c.height=Math.round((rc.y1-rc.y0)*f);const x=c.getContext('2d');x.imageSmoothingQuality='high';let m=new DOMMatrix().scale(f).translate(-rc.x0,-rc.y0);
   if(isOld){if(S.warp){m=m.scale(1/WS);src=S.warp}else m=m.multiply(S.T)}
-  x.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);x.drawImage(src,0,0);return c}
+  x.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);x.drawImage(src,0,0);
+  if(S.strokes.length){const mm=new DOMMatrix().scale(f).translate(-rc.x0,-rc.y0);x.setTransform(mm.a,mm.b,mm.c,mm.d,mm.e,mm.f);paintStrokes(x,S.strokes)}
+  return c}
 function toURL(c){return new Promise(r=>c.toBlob(b=>r(URL.createObjectURL(b)),'image/jpeg',.92))}
 $('bCrop').onclick=async()=>{
   if(!S.neu)return;
@@ -312,7 +358,7 @@ window.addEventListener('resize',()=>{resize();if(R&&!$('result').hidden)rdraw()
 
 // ---------- boot ----------
 Promise.all([loadImg(OLD_SRC),loadImg(NEW_SRC)]).then(([o,n])=>{
-  S.old=o;S.oldGray=grayData(o);S.oldMap=new DOMMatrix(OLD_MAP0);S.neu=n;S.neuGray=makeGray(n);resetT();loadPreset();refit();resize();fitView();
+  S.old=o;S.oldGray=grayData(o);S.oldMap=new DOMMatrix(OLD_MAP0);S.neu=n;S.neuGray=makeGray(n);resetT();loadPreset();refit();resize();fitView();loadStrokes();updateFlip();
   flash('已按十字街和河口对齐。拖动透明度检查；哪里还有偏差，按 <b>加对应点</b>，在老图、新图上各点一次同一个地方，那里就会完全重合。',9000);draw();
 });
 new ResizeObserver(()=>resize()).observe(stage);
