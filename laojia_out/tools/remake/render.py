@@ -1,7 +1,7 @@
 """usage: render.py <workdir> still t1,t2,.. | render.py <workdir> part i n out.mp4"""
 import sys,os,json,math,subprocess,numpy as np,cv2
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-from story import *; from timeline import reveals,FOC
+from story import *; from timeline import reveals,first
 cv2.setNumThreads(1); os.chdir(sys.argv[1])
 FPS,W,H=60,1080,1920; tm=json.load(open('time.json')); T=tm['T']; Sg=tm['segs']; R=reveals(Sg,T)
 INK=np.array([13,15,16],np.float32); CREAM=(247,240,226); AMB=(255,196,92); TEAL=(140,226,196)
@@ -22,8 +22,8 @@ NEW,OLD,MN,MO=load()
 # ---------- camera
 s=Sg; K=[(0,'start',0),(s['hook']['subs'][1][0]-.2,'start',.02)]
 K+=[(s['hook']['b']+.5,'wide',0),(s['intro']['b']+.25,'wide',.05)]
-for p in('cross','field','pond','farm'): K+=[(s[p+'_old']['a']+.15,p,0),((s[p+'_new']['b']+.35),p,.09)]
-K+=[(s['end1']['a']+1.6,'wide',0),(T,'wide',.05)]
+for p in PLACES: K+=[(first(s,p)['a']+.15,p,0),((s[p+'_new']['b']+.35),p,.09)]
+K+=[(s['end1']['a']+1.6,ENDCAM[0],0),(T,ENDCAM[1],.05)]
 def cam(t):
     for (t0,a,za),(t1,b,zb) in zip(K,K[1:]):
         if t<=t1:
@@ -34,7 +34,7 @@ def cam(t):
             u=ease((t-t0)/(t1-t0)); wa=A[2]*(1-za); wb=B[2]*(1-zb); d=math.hypot(A[0]-B[0],A[1]-B[1])
             hop=max(0,math.log((d*.75+max(wa,wb)*.6)/max(wa,wb)))*math.sin(math.pi*u); w=math.exp(math.log(wa)*(1-u)+math.log(wb)*u+hop)
             # move the centre in step with the zoom so nothing seems to skid
-            bump=math.sin(math.pi*u); return A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,(w if 'wide' in(a,b) or w<900 else 900+320*math.tanh((w-900)/320)),(A[3]+2)*(1-u)+B[3]*u+(11*bump if 'wide' not in(a,b) else 7*bump),A[4]*-.3*(1-u)+B[4]*u
+            bump=math.sin(math.pi*u); return A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,(w if {a,b}&{'wide','west'} or w<900 else 900+320*math.tanh((w-900)/320)),(A[3]+2)*(1-u)+B[3]*u+(11*bump if not {a,b}&{'wide','west'} else 7*bump),A[4]*-.3*(1-u)+B[4]*u
     return (*CAM['wide'][:2],CAM['wide'][2]*.95,0,0)
 def pt(M,p): q=M@np.array([p[0],p[1],1.]); return q[:2]/q[2]
 def homog(c,fix=False):
@@ -66,7 +66,7 @@ def resample(p,closed,n=140):
 LN={p:[(c,col,resample(a,c),resample(b,c)) for c,col,a,b in v] for p,v in OUT.items()}
 def draw_lines(img,M,t,p,age):
     if p=='end': a0,z,gap=s['end2']['subs'][0][0]-.1,s['ask']['a']+.2,.45
-    else: a0,z,gap=s[p+'_old']['subs'][-1][0]-.35,s[p+'_new']['b']+.15,.3
+    else: a0,z,gap=first(s,p)['subs'][LINEAT.get(p,-1)][0]-.35,s[p+'_new']['b']+.15,.3
     fade=1-ramp(t,z,z+.45)
     if t<a0 or fade<=0: return
     for j,(cl,col,oa,na) in enumerate(LN[p]):
@@ -141,9 +141,9 @@ def frame(t):
     for p in LN: draw_lines(img,M,t,p,morph)
     yv=2025-51*(age if not act else age+(act[2]-age)*ease(u)); mix=age if not act else age+(act[2]-age)*e
     year(img,yv,mix,ramp(t,.1,.6))
-    a,b=s['hook']['subs'][3][0]-.1,s['intro']['a']+.9; o=win(t,a,a+.5,b,b+.6); put(img,HK[0],(W-HK[0][1].shape[1])/2,800-14*ramp(t,a,b),o)
+    a,b=s['hook']['subs'][HOOKTITLE][0]-.1,s['intro']['a']+.9; o=win(t,a,a+.5,b,b+.6); put(img,HK[0],(W-HK[0][1].shape[1])/2,800-14*ramp(t,a,b),o)
     for i,p in enumerate(TITLE):
-        a=s[p+'_old']['a']-.25; b=s[p+'_new']['b']+.1; o=win(t,a,a+.55,b,b+.45)
+        a=first(s,p)['a']-.25; b=s[p+'_new']['b']+.1; o=win(t,a,a+.55,b,b+.45)
         if o>0:
             tl=TT[p]; w=tl[1].shape[1]; put(img,tl,(W-w)/2,1196+18*(1-ramp(t,a,a+.6)),o); L=int(150*ramp(t,a+.1,a+.9)); y=1328
             img[y:y+4,W//2-L:W//2+L]+=(np.array(AMB)-img[y:y+4,W//2-L:W//2+L])*o*.95

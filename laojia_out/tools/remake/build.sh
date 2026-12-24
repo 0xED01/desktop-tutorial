@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: build.sh <workdir with new.jpg, warp.png, fonts/, mix.wav, time.json> <out.mp4>
+# usage: EP=ep1|ep2 build.sh <workdir with new.jpg, warp.png, fonts/, mix.wav, time.json> <out.mp4>
 set -e; cd "$(dirname "$0")"; export PYTHONPATH=.; n=$(nproc); W=$1; pids=()
 for i in $(seq 0 $((n-1))); do python3 render.py "$W" part $i $n "$W/part$i.mp4" & pids+=($!); done
 for p in "${pids[@]}"; do wait $p; done

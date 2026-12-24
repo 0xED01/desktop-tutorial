@@ -5,6 +5,7 @@ W=sys.argv[1]; os.chdir(W); SR=44100
 import edge_tts, edge_tts.communicate as c
 c.SSL_CTX=ssl.create_default_context(cafile='/root/.ccr/ca-bundle.crt')  # verify against the proxy CA bundle
 async def say(i,t):
+    for a,b in globals().get('SAY',{}).items(): t=t.replace(a,b)
     if os.path.exists(f'vo/{i}.json') and json.load(open(f'vo/{i}.json'))['t']==t: return
     for k in range(6):
         try:
@@ -38,13 +39,12 @@ for i,txt,gap in VO:
             got+=re.sub('[，。？！]','',w[k][2]); e0=w[k][0]+w[k][1]; k+=1
         subs.append((round(t+s0-lead,3),round(t+e0-lead,3),p))
     segs[i]=dict(a=t,b=t+end-lead,subs=subs); clips.append((t,a)); t+=end-lead+gap
-    if i in('intro','cross_new','field_new','pond_new'): t+=1.0   # room for the flight to the next place
+    if i=='intro' or i[:-4] in PLACES[:-1] and i.endswith('_new'): t+=1.0   # room for the flight to the next place
 T=t; json.dump(dict(T=T,segs=segs),open('time.json','w'),ensure_ascii=False,indent=0)
 # ---- score: original, piano + strings + harp, D major pentatonic colours, 70 bpm
 TPQ=480; bpm=70; bar=4*60/bpm; nb=int(np.ceil(T/bar))
 ch=[(38,[62,66,69]),(37,[61,64,69]),(35,[59,62,66]),(42,[57,61,66]),(43,[59,62,67]),(42,[57,62,66]),(40,[59,64,67]),(45,[57,61,64])]
-mel={2:[(0,74,2),(2,76,1),(3,78,1)],3:[(0,76,3),(3,73,1)],4:[(0,74,2),(2,71,2)],5:[(0,69,4)],6:[(0,71,2),(2,74,1),(3,76,1)],7:[(0,78,2),(2,74,2)],8:[(0,76,3),(3,79,1)],9:[(0,76,4)],
-     10:[(0,81,2),(2,78,1),(3,76,1)],11:[(0,76,2),(2,73,2)],12:[(0,74,2),(2,78,2)],13:[(0,73,4)],14:[(0,79,2),(2,78,1),(3,74,1)],15:[(0,76,2),(2,74,2)],16:[(0,71,2),(2,76,2)],17:[(0,73,4)]}
+mel=MEL
 ev=[]
 def note(c,m,s,d,v): ev.append((s,1,0x90|c,m,v)); ev.append((s+d,0,0x80|c,m,0))
 for b in range(nb):
@@ -73,6 +73,7 @@ for c_,p,pan,vol in((0,0,60,104),(1,48,74,78),(2,42,54,70),(3,46,80,70)):
 trk+=vl(0)+bytes([0xb0,64,0]); lt=0
 for b in range(nb): ev.append((b*4+.02,2,0xb0,64,127)); ev.append((b*4+3.95,-1,0xb0,64,0))
 for s,_,a,b_,v in sorted(ev):
+    if a&0xe0==0x80: b_+=KEY
     k=max(lt,int(s*TPQ)); trk+=vl(k-lt)+bytes([a,b_,v]); lt=k
 trk+=vl(TPQ)+b'\xff\x2f\0'
 open('score.mid','wb').write(b'MThd'+struct.pack('>IHHH',6,0,1,TPQ)+b'MTrk'+struct.pack('>I',len(trk))+trk)
