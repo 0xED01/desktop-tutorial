@@ -83,6 +83,7 @@ class PlayerEngine(
 
     private var startedAt = 0L
     private var listenedMs = 0L
+    private var wasPlaying = false
     private var lastTick = 0L
     private var lastPos = 0L
     private var lastSave = 0L
@@ -143,6 +144,7 @@ class PlayerEngine(
         closed = false
         startedAt = System.currentTimeMillis()
         listenedMs = 0
+        wasPlaying = false
         lastPos = resumeAt
         lastSave = 0
         buildEnvelope(spec)
@@ -288,12 +290,14 @@ class PlayerEngine(
     private fun tick(): Long {
         val spec = _state.value.spec ?: return 500
         val now = SystemClock.elapsedRealtime()
-        val dt = (now - lastTick).coerceIn(1, 1000)
+        val real = (now - lastTick).coerceIn(1, 15_000)
+        val dt = real.coerceAtMost(1000)            // 音量平滑按最多一秒推进，避免卡顿后突变
         lastTick = now
         val playing = player.isPlaying
         val pos = player.currentPosition
         val extending = _state.value.extending
-        if (playing && !extending) listenedMs += dt
+        if (playing && !extending) listenedMs += if (wasPlaying) real else dt      // 主线程偶尔卡住时，听过的时间也不少记
+        wasPlaying = playing
 
         // 提示音：上一帧与这一帧之间跨过的事件
         if (playing && !extending) {

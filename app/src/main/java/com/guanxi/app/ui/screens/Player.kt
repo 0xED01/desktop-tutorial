@@ -137,12 +137,13 @@ fun PlayerScreen(vm: AppViewModel, settings: Settings, s: PlayerState, onMinimiz
         }
         AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter), enter = fadeIn(tween(400)), exit = fadeOut(tween(900))) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (!spec.endless && !s.extending) Seek(s, spec) { vm.engine.seekTo(it); touch++ }
+                val seekable = !spec.endless && !s.extending
+                if (seekable) Seek(s, spec) { vm.engine.seekTo(it); touch++ }
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     IconBtn(GxIcons.Mixer, "调整声音", tint = Paper, size = 52.dp) { mixing = true }
-                    IconBtn(GxIcons.Back15, "后退 15 秒", tint = Paper, size = 52.dp, iconSize = 28.dp, enabled = !spec.endless && !s.extending) { vm.engine.seekTo(s.positionMs - 15_000); touch++ }
+                    if (seekable) IconBtn(GxIcons.Back15, "后退 15 秒", tint = Paper, size = 52.dp, iconSize = 28.dp) { vm.engine.seekTo(s.positionMs - 15_000); touch++ }
                     IconBtn(if (s.playing) GxIcons.Pause else GxIcons.Play, if (s.playing) "暂停" else "继续", tint = Color(0xFF26313C), size = 72.dp, iconSize = 30.dp, bg = Color(0xFFF3EBDA)) { vm.engine.toggle(); touch++ }
-                    IconBtn(GxIcons.Fwd15, "前进 15 秒", tint = Paper, size = 52.dp, iconSize = 28.dp, enabled = !spec.endless && !s.extending) { vm.engine.seekTo(s.positionMs + 15_000); touch++ }
+                    if (seekable) IconBtn(GxIcons.Fwd15, "前进 15 秒", tint = Paper, size = 52.dp, iconSize = 28.dp) { vm.engine.seekTo(s.positionMs + 15_000); touch++ }
                     IconBtn(GxIcons.Moon, "黑屏聆听", tint = Paper, size = 52.dp) { black = true }
                 }
                 QuietButton(if (spec.kind == SessionSpec.Kind.SOUNDSCAPE || s.extending) "停止播放" else "结束这次练习", color = Paper.copy(alpha = 0.85f)) {
@@ -193,12 +194,13 @@ private fun Subtitle(vm: AppViewModel, spec: SessionSpec, index: Int, modifier: 
 @Composable
 private fun Seek(s: PlayerState, spec: SessionSpec, onSeek: (Long) -> Unit) {
     var drag by remember { mutableFloatStateOf(-1f) }
+    val length = spec.practiceMs          // 只显示练习本身，不含准备与尾音
     val f = if (drag >= 0) drag else (s.positionMs / spec.totalMs.toFloat()).coerceIn(0f, 1f)
     Column {
         GxSlider(f, { drag = it }, "播放进度", active = Paper, track = Paper.copy(alpha = 0.3f)) { if (drag >= 0) onSeek((drag * spec.totalMs).toLong()); drag = -1f }
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).offset(y = (-8).dp)) {
-            Text(clock((f * spec.totalMs).toLong()), Modifier.weight(1f), style = Gx.small, color = Paper.copy(alpha = 0.8f))
-            Text(clock(spec.totalMs), style = Gx.small, color = Paper.copy(alpha = 0.8f))
+            Text(clock(((f * spec.totalMs).toLong() - spec.prepMs).coerceIn(0, length)), Modifier.weight(1f), style = Gx.small, color = Paper.copy(alpha = 0.8f))
+            Text(clock(length), style = Gx.small, color = Paper.copy(alpha = 0.8f))
         }
     }
 }
