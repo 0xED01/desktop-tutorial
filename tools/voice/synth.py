@@ -22,6 +22,7 @@ ap.add_argument("--budget", type=float, default=6600, help="本次最长运行�
 ap.add_argument("--batch", type=int, default=30)
 ap.add_argument("--steps", type=int, default=6, help="扩散步数；实测 6 与 8 的清晰度、相似度、听感评分一致")
 ap.add_argument("--tries", type=int, default=5)
+ap.add_argument("--strict", action="store_true", help="精修：回读有任何出入、音色偏离或拖得太慢的片段都重录，保留最好的一条")
 a = ap.parse_args()
 
 SR, T0 = 48000, time.time()
@@ -48,6 +49,10 @@ def score(m):
     s += 0 if m["ok"] else 3
     s += 1.5 if m["peak"] > .995 else 0
     s += 1.2 if m["edge"] > .12 else 0
+    if a.strict:
+        s += (2 if m["cer"] > 0 else 0) + max(0, .36 - m["sim"]) * 12
+        if len(m["text"]) >= 9:
+            s += max(0, (1.1 if "sleep" in m["emotion"] else 1.35) - m["cps"]) * 8
     return s
 
 

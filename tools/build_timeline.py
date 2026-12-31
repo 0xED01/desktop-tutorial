@@ -53,6 +53,22 @@ def load(voice, key):
     return sosfiltfilt(butter(2, 65 if voice == "M" else 90, "highpass", fs=SR, output="sos"), x).astype(np.float32)
 
 
+def tighten(x, limit=1.6):
+    """句内停顿偶尔会拖得过长，收到 limit 秒以内；接缝落在静音中间并做 20 ms 交叉淡化。"""
+    f = 480
+    r = np.sqrt(np.mean(x[: len(x) // f * f].reshape(-1, f) ** 2, 1) + 1e-12)
+    quiet = np.r_[False, r < max(r.max() * .012, 6e-4), False]
+    edge = np.flatnonzero(np.diff(quiet.astype(int)))
+    ramp = np.linspace(0, 1, 960, dtype=np.float32)
+    keep = int(limit * SR)
+    for i, j in list(zip(edge[::2], edge[1::2]))[::-1]:
+        if i == 0 or j >= len(r) or (j - i) * f <= keep:
+            continue
+        p, q = i * f + keep // 2, j * f - keep // 2
+        x = np.concatenate([x[: p], x[p: p + 960] * (1 - ramp) + x[q - 960: q] * ramp, x[q:]])
+    return x
+
+
 def f0(x):
     import librosa
     y = librosa.resample(x, orig_sr=SR, target_sr=16000)
@@ -74,7 +90,7 @@ def build(job):
     for l in lines:
         f = f"{a.clips}/{voice}/{l['key']}.flac"
         if os.path.exists(f):
-            clips.append(load(voice, l["key"]))
+            clips.append(tighten(load(voice, l["key"])))
         else:
             dev.append(l["key"])
             clips.append(np.zeros(int((len(l["text"]) / 3.4 + .4) * SR), np.float32))
@@ -147,7 +163,7 @@ def build(job):
 
 def digest(c, sid, lines, voice, minutes):
     """片段与参数都没变就不重复编码。"""
-    h = hashlib.sha1(json.dumps(["tight3", sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, EMO, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
+    h = hashlib.sha1(json.dumps(["tight4", sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, EMO, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
     for l in lines:
         f = f"{a.clips}/{voice}/{l['key']}.flac"
         h.update(f"{l['key']}{l['pause']}{os.path.getmtime(f) if os.path.exists(f) else 0}".encode())
