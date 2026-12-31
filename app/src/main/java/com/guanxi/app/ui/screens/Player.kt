@@ -72,6 +72,8 @@ import com.guanxi.app.ui.components.QuietButton
 import com.guanxi.app.ui.components.Ripples
 import com.guanxi.app.ui.components.Scenery
 import com.guanxi.app.ui.components.clock
+import com.guanxi.app.ui.components.clockLeft
+import com.guanxi.app.ui.components.left
 import com.guanxi.app.ui.components.rememberClock
 import com.guanxi.app.ui.components.sceneMood
 import com.guanxi.app.ui.sceneOf
@@ -114,7 +116,7 @@ fun PlayerScreen(vm: AppViewModel, settings: Settings, s: PlayerState, onMinimiz
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 val prep = spec.prepMs - s.positionMs
                 val label = when { s.extending -> "环境音延续中"; prep > 0 -> "准备"; spec.endless -> "已经过"; !s.playing -> "已暂停"; else -> "还剩" }
-                val ms = when { s.extending -> spec.extendMs - s.positionMs; prep > 0 -> prep; spec.endless -> s.positionMs - spec.prepMs; else -> (spec.totalMs - spec.tailMs - s.positionMs).coerceAtLeast(0) }
+                val ms = when { s.extending -> left(spec.extendMs, s.positionMs); prep > 0 -> left(spec.prepMs, s.positionMs); spec.endless -> s.positionMs - spec.prepMs; else -> left(spec.totalMs - spec.tailMs, s.positionMs) }
                 Text(label, style = Gx.small, color = Paper.copy(alpha = 0.85f))
                 Text(clock(ms), Modifier.clearAndSetSemantics { contentDescription = "$label ${ms / 60000} 分 ${ms / 1000 % 60} 秒" }, style = Gx.digits, color = Paper)
             }
@@ -214,7 +216,7 @@ private fun BlackScreen(s: PlayerState, spec: SessionSpec, onExit: () -> Unit) {
     ) {
         // 每次出现换一个位置，避免烧屏
         Column(Modifier.offset(y = ((peek * 53) % 160 - 80).dp).graphicsLayer { alpha = a }, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(clock(if (spec.endless) s.positionMs else (spec.totalMs - spec.tailMs - s.positionMs).coerceAtLeast(0)), style = Gx.digits.copy(fontSize = 34.sp), color = Paper)
+            Text(if (spec.endless) clock(s.positionMs) else clockLeft(spec.totalMs - spec.tailMs, s.positionMs), style = Gx.digits.copy(fontSize = 34.sp), color = Paper)
             Text("双击屏幕返回", style = Gx.small, color = Paper)
         }
     }

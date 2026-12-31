@@ -62,6 +62,7 @@ import com.guanxi.app.ui.components.AssetImage
 import com.guanxi.app.ui.components.GxIcons
 import com.guanxi.app.ui.components.IconBtn
 import com.guanxi.app.ui.components.clock
+import com.guanxi.app.ui.components.clockLeft
 import com.guanxi.app.ui.components.gentle
 import com.guanxi.app.ui.screens.AfterScreen
 import com.guanxi.app.ui.screens.CourseScreen
@@ -212,7 +213,7 @@ private fun MiniPlayer(s: PlayerState, onOpen: () -> Unit, onToggle: () -> Unit,
             AssetImage("scenes/${sceneOf(spec)}.webp", Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)), 200)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(spec.title, style = Gx.label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(if (s.extending) "环境音延续中" else if (spec.endless) "已陪伴 ${clock(s.positionMs)}" else "还剩 ${clock(spec.totalMs - s.positionMs)}", style = Gx.small, color = c.ink3)
+                Text(if (s.extending) "环境音延续中" else if (spec.endless) "已陪伴 ${clock(s.positionMs)}" else "还剩 ${clockLeft(spec.totalMs, s.positionMs)}", style = Gx.small, color = c.ink3)
             }
             IconBtn(if (s.playing) GxIcons.Pause else GxIcons.Play, if (s.playing) "暂停" else "继续", onClick = onToggle)
             IconBtn(GxIcons.Close, "结束", tint = c.ink3, iconSize = 20.dp, onClick = onStop)

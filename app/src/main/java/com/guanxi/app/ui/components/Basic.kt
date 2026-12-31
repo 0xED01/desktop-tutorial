@@ -260,7 +260,15 @@ fun Paper(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(22.dp
     Box(modifier.then(if (onClick != null) Modifier.gentle(onClick = onClick) else Modifier).clip(shape).background(c.surface).border(1.dp, c.line, shape).padding(padding)) { content() }
 }
 
+/** 已过的时间向下取整；50 ms 的余量用来吸收编码器在音轨末尾补的几毫秒。 */
+fun seconds(ms: Long) = (ms + 50) / 1000
+
+/** 剩余时间由两个已取整的值相减得到，这样「已过 + 剩余」始终等于总时长。 */
+fun left(totalMs: Long, positionMs: Long) = (seconds(totalMs) - seconds(positionMs)).coerceAtLeast(0) * 1000
+
+fun clockLeft(totalMs: Long, positionMs: Long) = clock(left(totalMs, positionMs))
+
 fun clock(ms: Long): String {
-    val s = (ms + 999) / 1000
+    val s = seconds(ms)
     return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%02d:%02d".format(s / 60, s % 60)
 }

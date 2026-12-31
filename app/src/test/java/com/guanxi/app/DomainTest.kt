@@ -1,5 +1,9 @@
 package com.guanxi.app
 
+import com.guanxi.app.ui.components.clock
+import com.guanxi.app.ui.components.clockLeft
+import com.guanxi.app.ui.components.left
+import com.guanxi.app.ui.components.seconds
 import com.guanxi.app.data.Mood
 import com.guanxi.app.data.Practice
 import com.guanxi.app.domain.DayPart
@@ -63,6 +67,12 @@ class DomainTest {
         assertEquals("sleep_letgo", Recommend.pick(23, listOf("焦虑"), emptySet()).courseId)
         assertEquals("sleep_scan", Recommend.pick(22, emptyList(), emptySet()).courseId)
         assertEquals("sleep_midnight", Recommend.pick(3, emptyList(), emptySet()).courseId)
+    }
+
+    @Test fun `播放时间：标称时长不多一秒，已过加剩余等于总长`() {
+        assertEquals("20:00", clock(1_200_006)); assertEquals("20:00", clockLeft(1_200_006, 0)); assertEquals("00:00", clockLeft(1_200_006, 1_200_006))
+        assertEquals("1:30:00", clock(5_400_000)); assertEquals("00:10", clockLeft(10_000, 400))
+        for (p in 0L..1_200_000L step 777) assertEquals(1200, seconds(p) + left(1_200_006, p) / 1000)
     }
 
     @Test fun `一天四个时段`() {
