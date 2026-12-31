@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -92,7 +94,9 @@ fun PlayerScreen(vm: AppViewModel, settings: Settings, s: PlayerState, onMinimiz
     var ending by remember { mutableStateOf(false) }
     val time = rememberClock(settings.animations && !black)
 
-    LaunchedEffect(controls, touch, s.playing) { if (controls && s.playing) { delay(6000); controls = false } }
+    // 读屏用户需要按钮一直在
+    val reader = LocalContext.current.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+    LaunchedEffect(controls, touch, s.playing) { if (controls && s.playing && !reader) { delay(6000); controls = false } }
     LaunchedEffect(s.playing) { if (!s.playing) controls = true }
     ImmersiveWindow(hideBars = black || !controls, dimScreen = black)
 
@@ -205,7 +209,7 @@ private fun BlackScreen(s: PlayerState, spec: SessionSpec, onExit: () -> Unit) {
     LaunchedEffect(peek) { shown = true; delay(4000); shown = false }
     val a by animateFloatAsState(if (shown) 0.45f else 0f, tween(1200), label = "peek")
     Box(
-        Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures(onDoubleTap = { onExit() }, onTap = { peek++ }) }.semantics { contentDescription = "黑屏聆听，双击返回" },
+        Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) { detectTapGestures(onDoubleTap = { onExit() }, onTap = { peek++ }) }.semantics { contentDescription = "黑屏聆听，双击返回"; onClick("返回") { onExit(); true } },
         contentAlignment = Alignment.Center,
     ) {
         // 每次出现换一个位置，避免烧屏

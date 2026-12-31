@@ -115,4 +115,9 @@ class ContentTest {
         for (h in 0..23) for (m in listOf(emptyList(), listOf("焦虑"), listOf("压力"), listOf("烦躁"), listOf("悲伤"), listOf("孤独"), listOf("疲惫"), listOf("快乐"), listOf("放松"), listOf("平静")))
             for (d in listOf(emptySet(), (1..7).map { "intro_0$it" }.toSet())) assertTrue(Recommend.pick(h, m, d).courseId in ids)
     }
+
+    @Test fun suggestedMixesUseRealSounds() {
+        val ids = sounds.ambience.map { it.id }.toSet()
+        com.guanxi.app.ui.screens.SUGGESTED.forEach { (n, m) -> assertTrue(n, m.all { it.id in ids }) }
+    }
 }

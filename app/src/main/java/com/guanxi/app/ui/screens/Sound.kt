@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,6 +61,19 @@ import com.guanxi.app.ui.theme.Gx
 
 val SOUND_GROUPS = listOf("nature" to "自然", "music" to "音乐", "noise" to "噪声")
 
+private fun mixOf(vararg p: Pair<String, Float>) = p.map { SoundLevel(it.first, it.second) }
+
+/** 开箱即用的搭配，点一下就换上，之后可以随意改。 */
+val SUGGESTED = listOf(
+    "檐下听雨" to mixOf("roof" to 0.6f, "thunder" to 0.25f, "music_night" to 0.3f),
+    "林间清晨" to mixOf("birds" to 0.45f, "stream" to 0.4f, "bamboo" to 0.3f),
+    "雪夜炉火" to mixOf("fire" to 0.6f, "snow" to 0.35f),
+    "海边入睡" to mixOf("waves" to 0.6f, "brown" to 0.2f, "music_night" to 0.25f),
+    "夏夜" to mixOf("crickets" to 0.45f, "stream" to 0.3f),
+    "安静做事" to mixOf("rainforest" to 0.4f, "pink" to 0.25f),
+    "云上" to mixOf("music" to 0.55f, "bowl" to 0.25f),
+)
+
 private fun List<SoundLevel>.toggled(id: String) = if (any { it.id == id }) filterNot { it.id == id } else this + SoundLevel(id, 0.55f)
 private fun List<SoundLevel>.with(id: String, v: Float) = map { if (it.id == id) it.copy(volume = v) else it }
 
@@ -88,6 +104,12 @@ fun SoundScreen(vm: AppViewModel, settings: Settings, onOpenPlayer: () -> Unit) 
                 }
                 Spacer(Modifier.height(10.dp))
             }
+            SectionTitle("推荐搭配")
+            LazyRow(contentPadding = PaddingValues(horizontal = Gutter, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(SUGGESTED) { (n, m) -> Pill(n, m == mix) { apply(m) } }
+            }
+            Spacer(Modifier.height(10.dp))
+            if (mix.size >= PlayerEngine.MAX_LAYERS) FullHint(Modifier.padding(horizontal = Gutter, vertical = 6.dp))
             SOUND_GROUPS.forEach { (g, name) ->
                 SectionTitle(name)
                 MixList(vm.repo.sounds.ambience.filter { it.group == g }, mix, ::apply, Modifier.padding(horizontal = Gutter, vertical = 6.dp))
@@ -111,6 +133,9 @@ fun SoundScreen(vm: AppViewModel, settings: Settings, onOpenPlayer: () -> Unit) 
 }
 
 @Composable
+private fun FullHint(modifier: Modifier) = Text("已经叠了 ${PlayerEngine.MAX_LAYERS} 种声音，想加新的，请先关掉一种。", modifier, style = Gx.small, color = Gx.colors.sunset)
+
+@Composable
 fun PresetChip(name: String, selected: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
     val c = Gx.colors
     Row(Modifier.clip(CircleShape).background(if (selected) c.soft else c.raised), verticalAlignment = Alignment.CenterVertically) {
@@ -131,7 +156,7 @@ fun MixList(sounds: List<Sound>, mix: List<SoundLevel>, onChange: (List<SoundLev
                     Box(Modifier.size(20.dp).clip(CircleShape).background(if (on != null) c.primary else Color.Transparent).border(1.4.dp, if (on != null) c.primary else c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
                         if (on != null) Icon(GxIcons.Check, null, Modifier.size(13.dp), tint = c.onPrimary)
                     }
-                    Text(s.name, Modifier.padding(start = 12.dp), style = Gx.body, color = if (on != null) c.ink else c.ink2)
+                    Text(s.name, Modifier.padding(start = 12.dp), style = Gx.body, color = if (on != null) c.ink else if (mix.size >= PlayerEngine.MAX_LAYERS) c.ink3.copy(alpha = 0.5f) else c.ink2)
                 }
                 if (on != null) GxSlider(on.volume, { onChange(latest.with(s.id, it)) }, "${s.name}音量", Modifier.weight(1f))
             }
@@ -155,6 +180,7 @@ fun MixSheet(vm: AppViewModel, settings: Settings, mix: List<SoundLevel>, onDism
     if (presets.isNotEmpty()) @kotlin.OptIn(ExperimentalLayoutApi::class) FlowRow(Modifier.padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         presets.forEach { p -> Pill(p.name, vm.mixOf(p) == mix) { onChange(vm.mixOf(p)) } }
     }
+    if (mix.size >= PlayerEngine.MAX_LAYERS) FullHint(Modifier.padding(vertical = 6.dp))
     MixList(vm.repo.sounds.ambience, mix, { if (it.size <= PlayerEngine.MAX_LAYERS) onChange(it) })
     if (onReset != null) QuietButton("恢复这节课的默认搭配", Modifier.fillMaxWidth(), onClick = onReset)
 }
