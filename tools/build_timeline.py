@@ -13,6 +13,8 @@ from multiprocessing import Pool
 import numpy as np, soundfile as sf
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "audio"))
+import opus_track
 from content_parser import PARTS, ROOT, ambience, audition, parse, versions
 
 SR = 48000
@@ -26,19 +28,21 @@ a = ap.parse_args()
 A = f"{ROOT}/app/src/main/assets"
 CFG = json.load(open(f"{ROOT}/tools/voice/voices.json", encoding="utf-8"))
 EMO, VOICES = CFG["emotions"], CFG["voices"]
-BASE = -21.0            # 人声基准响度（LUFS 近似）
+BASE = -18.5            # 人声基准响度（LUFS）
 LEAD_BELL, LEAD, TAIL_BELL, TAIL = 8.0, 4.0, 9.0, 4.0
 ELASTIC = 8.0           # 不短于此的静默参与伸缩
 
 
-def rms_db(x):
-    """带门限的响度：只统计有声部分，接近 LUFS 的积分方式。"""
-    n = 2400
-    if len(x) < n:
-        return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
-    y = np.append(x[0], x[1:] - .85 * x[:-1]) * 1.6             # 近似 K 计权的高频抬升
+def loudness(x):
+    """ITU-R BS.1770 的 K 计权 + 门限。片段常常只有一两秒，因此用 100 ms 小块代替 400 ms。"""
+    from scipy.signal import lfilter
+    y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x)
+    y = lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], y)
+    n = 4800
+    if len(y) < n:
+        y = np.pad(y, (0, n - len(y)))
     e = np.mean(y[: len(y) // n * n].reshape(-1, n) ** 2, 1)
-    return 10 * np.log10(np.mean(e[e > e.max() * .03]) + 1e-12)
+    return -.691 + 10 * np.log10(np.mean(e[e > e.mean() * .1]) + 1e-12)
 
 
 def load(voice, key):
@@ -109,8 +113,8 @@ def build(job):
         if l["key"] in dev:
             db = 0
         else:
-            m = rms_db(x)
-            db = np.clip((BASE + g - m) * .85, -14, 14)            # 保留 15% 的自然强弱差
+            m = loudness(x)
+            db = np.clip((BASE + g - m) * .85, -14, 12)            # 保留 15% 的自然强弱差
             x = x * 10 ** (db / 20)
             pk = np.abs(x).max()
             if pk > .82:
@@ -136,19 +140,14 @@ def build(job):
         return sid, voice, dict(file="", durationMs=round(total * 1000), cues=cues), seg, info
     out = f"audio/audition/{voice}.opus" if sid == "audition" else f"audio/voice/{voice}/{sid}.opus"
     os.makedirs(os.path.dirname(f"{A}/{out}"), exist_ok=True)
-    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libopus", "-b:a", "48k" if sid == "audition" else a.rate,
-                          "-vbr", "on", "-frame_duration", "60", "-application", "audio", "-map_metadata", "-1", f"{A}/{out}"], stdin=subprocess.PIPE)
-    for b in pcm:
-        p.stdin.write(b.tobytes())
-    p.stdin.close()
-    assert p.wait() == 0
+    opus_track.encode(np.concatenate(pcm), f"{A}/{out}", "48k" if sid == "audition" else a.rate)
     real = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{A}/{out}"]))
     return sid, voice, dict(file=out, durationMs=round(real * 1000), cues=cues), seg, dict(info, size=os.path.getsize(f"{A}/{out}"))
 
 
 def digest(c, sid, lines, voice, minutes):
     """片段与参数都没变就不重复编码。"""
-    h = hashlib.sha1(json.dumps([sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, EMO, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
+    h = hashlib.sha1(json.dumps(["tight3", sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, EMO, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
     for l in lines:
         f = f"{a.clips}/{voice}/{l['key']}.flac"
         h.update(f"{l['key']}{l['pause']}{os.path.getmtime(f) if os.path.exists(f) else 0}".encode())
