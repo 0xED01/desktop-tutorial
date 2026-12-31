@@ -34,7 +34,7 @@ import com.guanxi.app.BuildConfig
 import com.guanxi.app.data.Settings
 import com.guanxi.app.ui.AppViewModel
 import com.guanxi.app.ui.components.Gutter
-import com.guanxi.app.ui.components.GxSwitch
+import com.guanxi.app.ui.components.SwitchRow
 import com.guanxi.app.ui.components.Hairline
 import com.guanxi.app.ui.components.Orb
 import com.guanxi.app.ui.components.Pill
@@ -67,8 +67,8 @@ fun SettingsScreen(vm: AppViewModel, s: Settings, onBack: () -> Unit, onLicense:
             Row(Modifier.padding(horizontal = Gutter, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf("system" to "跟随系统", "light" to "浅色", "dark" to "深色").forEach { (k, t) -> Pill(t, s.theme == k) { vm.set { it.copy(theme = k) } } }
             }
-            SettingRow("画面动画", desc = "关闭后，所有画面保持静止") { GxSwitch(s.animations, "画面动画") { v -> vm.set { it.copy(animations = v) } } }
-            SettingRow("引导字幕", desc = "播放时显示正在说的那句话") { GxSwitch(s.subtitles, "引导字幕") { v -> vm.set { it.copy(subtitles = v) } } }
+            SwitchRow("画面动画", s.animations, "关闭后，所有画面保持静止") { v -> vm.set { it.copy(animations = v) } }
+            SwitchRow("引导字幕", s.subtitles, "播放时显示正在说的那句话") { v -> vm.set { it.copy(subtitles = v) } }
             Head("声音")
             Column(Modifier.padding(horizontal = Gutter)) {
                 Level("人声", s.voiceVolume) { v -> vm.set { it.copy(voiceVolume = v) } }
@@ -79,7 +79,7 @@ fun SettingsScreen(vm: AppViewModel, s: Settings, onBack: () -> Unit, onLicense:
             Choice("说话时，背景声降低多少", listOf(0f to "不降低", 4f to "一点点", 6f to "适中", 10f to "明显"), s.duckDb) { v -> vm.set { it.copy(duckDb = v) } }
             Choice("睡眠课程结束后，环境音再陪你", listOf(0 to "不延长", 15 to "15 分钟", 30 to "30 分钟", 60 to "60 分钟"), s.sleepExtendMin) { v -> vm.set { it.copy(sleepExtendMin = v) } }
             Head("练习")
-            SettingRow("练习前询问心情", desc = "随时可以跳过；睡眠和睁眼练习不会询问") { GxSwitch(s.askMood, "练习前询问心情") { v -> vm.set { it.copy(askMood = v) } } }
+            SwitchRow("练习前询问心情", s.askMood, "随时可以跳过；睡眠和睁眼练习不会询问") { v -> vm.set { it.copy(askMood = v) } }
             Head("数据")
             SettingRow("备份到文件", desc = "练习记录、心情、日记、收藏与预设，保存到你选的位置", onClick = { export.launch("观息备份-${LocalDate.now()}.json") }) { Value("") }
             SettingRow("从备份恢复", desc = "会替换这部手机上现有的记录", onClick = { confirmImport = true }) { Value("") }

@@ -90,10 +90,39 @@ class EngineTest {
         assertNull("环境音不弹练习后记录", engine.finished.value)
     }
 
+    /** 来电（短暂失去音频焦点）自动暂停，挂断后继续；其他应用长期占用则保持暂停 */
+    @Test fun phoneCallPausesAndResumes() {
+        engine.start(SessionSpec.timer(TimerPlan(minutes = 5, prepSec = 0)))
+        waitUntil("开始播放") { engine.state.value.playing }
+        val am = shadowOf(app.getSystemService(android.media.AudioManager::class.java))
+        val l = am.lastAudioFocusRequest.let { it.listener ?: shadowListener(it.audioFocusRequest) }
+        l.onAudioFocusChange(android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        waitUntil("来电暂停") { !engine.state.value.playing }
+        l.onAudioFocusChange(android.media.AudioManager.AUDIOFOCUS_GAIN)
+        waitUntil("挂断继续") { engine.state.value.playing }
+        l.onAudioFocusChange(android.media.AudioManager.AUDIOFOCUS_LOSS)
+        waitUntil("让出焦点") { !engine.state.value.playing }
+        run(3_000)
+        assertFalse(engine.player.playWhenReady)
+    }
+
+    private fun shadowListener(r: android.media.AudioFocusRequest): android.media.AudioManager.OnAudioFocusChangeListener =
+        android.media.AudioFocusRequest::class.java.getDeclaredField("mFocusListener").apply { isAccessible = true }.get(r) as android.media.AudioManager.OnAudioFocusChangeListener
+
+    /** 音频文件缺失时回到空闲状态并提示，而不是卡在播放页 */
+    @Test fun missingAudioIsReported() {
+        engine.start(SessionSpec(SessionSpec.Kind.COURSE, "缺失", "", "x", "x", "A", "audio/voice/none.opus", null, 60_000))
+        waitUntil("提示") { engine.notice.value != null }
+        assertNull(engine.state.value.spec); assertNull(engine.finished.value)
+    }
+
     @Test fun courseSpecMatchesTrack() {
         val c = app.repo.course("sleep_scan")!!
         val s = SessionSpec.course(c, c.sessions.first(), Settings(sleepExtendMin = 30))
         assertEquals(30 * 60_000L, s.extendMs)
         assertTrue(s.bells.all { it.atMs < s.totalMs })
+        engine.start(s, play = false)
+        val art = engine.player.currentMediaItem!!.mediaMetadata.artworkUri!!.path!!.removePrefix("/")
+        app.assets.open(art).use { assertTrue("锁屏封面存在", it.available() > 0) }
     }
 }

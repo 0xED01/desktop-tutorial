@@ -3,10 +3,12 @@ package com.guanxi.app.audio
 import android.content.Context
 import android.net.Uri
 import android.os.SystemClock
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
@@ -67,6 +69,10 @@ class PlayerEngine(
     private val _finished = MutableStateFlow<Finished?>(null)
     val finished: StateFlow<Finished?> = _finished
 
+    private val _notice = MutableStateFlow<String?>(null)
+    /** 需要告诉用户的播放问题，读完后调用 [consumeNotice]。 */
+    val notice: StateFlow<String?> = _notice
+
     private val layers = LinkedHashMap<String, LoopLayer>()
     private val bell = BellPlayer(context) { repo.bell(it)?.file }
     private val duck = Smoother(1f, downMs = 380f, upMs = 1500f)
@@ -93,6 +99,14 @@ class PlayerEngine(
 
             override fun onPlaybackStateChanged(s: Int) {
                 if (s == Player.STATE_ENDED) finish(completed = true)
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e("GuanXi", "播放失败 ${_state.value.spec?.sessionId}", error)
+                if (!closed) record(completed = false)
+                player.stop()
+                clear()
+                _notice.value = "这段声音没能播放。已经听过的部分保存好了，可以再试一次。"
             }
 
             override fun onMediaItemTransition(item: MediaItem?, reason: Int) {
@@ -144,7 +158,7 @@ class PlayerEngine(
 
     private fun sources(spec: SessionSpec): List<MediaSource> {
         val meta = MediaMetadata.Builder().setTitle(spec.title).setArtist(spec.subtitle.ifBlank { "观息" }).setAlbumTitle("观息")
-            .setArtworkUri(Uri.parse("asset:///${spec.cover ?: "covers/default.webp"}"))
+            .setArtworkUri(Uri.parse("asset:///covers/${spec.courseId ?: "default"}.webp"))
             .setDurationMs(if (spec.endless) null else spec.totalMs).build()
         fun silence(ms: Long, id: String) = SilenceMediaSource.Factory().setDurationUs(ms * 1000).createMediaSource().also {
             it.updateMediaItem(MediaItem.Builder().setMediaId(id).setUri("silence://$id").setMediaMetadata(meta).build())
@@ -200,6 +214,8 @@ class PlayerEngine(
         if (_state.value.extending) { player.stop(); clear(); return }
         finish(completed = false)
     }
+
+    fun consumeNotice() { _notice.value = null }
 
     fun consumeFinished() { _finished.value = null }
 

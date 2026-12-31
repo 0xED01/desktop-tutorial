@@ -189,6 +189,11 @@ fun SettingRow(title: String, modifier: Modifier = Modifier, desc: String = "", 
     }
 }
 
+/** 整行都可以点的开关。 */
+@Composable
+fun SwitchRow(title: String, on: Boolean, desc: String = "", onChange: (Boolean) -> Unit) =
+    SettingRow(title, desc = desc, onClick = { onChange(!on) }) { GxSwitch(on, title, onChange) }
+
 @Composable
 fun GxSwitch(on: Boolean, desc: String, onChange: (Boolean) -> Unit) {
     val c = Gx.colors

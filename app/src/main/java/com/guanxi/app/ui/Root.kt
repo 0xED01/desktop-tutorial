@@ -77,6 +77,8 @@ import com.guanxi.app.ui.screens.PlayerScreen
 import com.guanxi.app.ui.screens.SettingsScreen
 import com.guanxi.app.ui.screens.SoundScreen
 import com.guanxi.app.ui.screens.TimerScreen
+import com.guanxi.app.ui.components.PrimaryButton
+import com.guanxi.app.ui.screens.GxSheet
 import com.guanxi.app.ui.theme.Gx
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
@@ -95,6 +97,7 @@ fun GuanXiRoot(settings: Settings, openPlayer: Int, vm: AppViewModel = viewModel
     val route = entry?.destination?.route
     val player by vm.engine.state.collectAsStateWithLifecycle()
     val finished by vm.engine.finished.collectAsStateWithLifecycle()
+    val notice by vm.engine.notice.collectAsStateWithLifecycle()
     var showPlayer by rememberSaveable { mutableStateOf(false) }
     var pending by remember { mutableStateOf<Pending?>(null) }
 
@@ -160,6 +163,13 @@ fun GuanXiRoot(settings: Settings, openPlayer: Int, vm: AppViewModel = viewModel
         AnimatedVisibility(finished != null, enter = fadeIn(tween(900)), exit = fadeOut(tween(300))) {
             val f = remember { finished }
             if (f != null) AfterScreen(vm, settings, f) { vm.engine.consumeFinished() }
+        }
+    }
+
+    notice?.let { m ->
+        GxSheet({ vm.engine.consumeNotice() }) {
+            Text(m, Modifier.padding(bottom = 20.dp), style = Gx.heading, color = Gx.colors.ink)
+            PrimaryButton("好", Modifier.fillMaxWidth()) { vm.engine.consumeNotice() }
         }
     }
 

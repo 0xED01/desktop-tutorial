@@ -50,7 +50,7 @@ import com.guanxi.app.data.TimerPlan
 import com.guanxi.app.ui.AppViewModel
 import com.guanxi.app.ui.components.Gutter
 import com.guanxi.app.ui.components.GxIcons
-import com.guanxi.app.ui.components.GxSwitch
+import com.guanxi.app.ui.components.SwitchRow
 import com.guanxi.app.ui.components.IconBtn
 import com.guanxi.app.ui.components.Pill
 import com.guanxi.app.ui.components.PrimaryButton
@@ -96,7 +96,7 @@ fun TimerScreen(vm: AppViewModel, settings: Settings, onStart: (TimerPlan) -> Un
             }
             Spacer(Modifier.height(22.dp))
             Group("准备时间") { listOf(0, 5, 10, 20, 30, 60).forEach { s -> Pill(if (s == 0) "无" else "$s 秒", p.prepSec == s) { edit { it.copy(prepSec = s) } } } }
-            SettingRow("完全静音", desc = "不响铃，也没有环境音") { GxSwitch(p.silent, "完全静音") { v -> edit { it.copy(silent = v) } } }
+            SwitchRow("完全静音", p.silent, "不响铃，也没有环境音") { v -> edit { it.copy(silent = v) } }
             if (!p.silent) {
                 SettingRow("开始音", onClick = { bellFor = "start" }) { Value(bellName(p.startBell)) }
                 if (!p.endless) SettingRow("结束音", onClick = { bellFor = "end" }) { Value(bellName(p.endBell)) }

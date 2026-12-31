@@ -56,6 +56,7 @@ print(f"[{a.voice}] 目标 {len(want)} 片段，待合成 {len(todo)}", flush=Tr
 if not todo:
     sys.exit(0)
 torch.set_num_threads(os.cpu_count())
+torch.set_flush_denormal(True)                 # 近乎静默的样本会产生非规格化浮点数，CPU 上慢十倍以上
 m = VoxCPM.from_pretrained(os.environ.get("VOXCPM2", "/root/work/models/VoxCPM2"), load_denoiser=False, optimize=False,
                            device="cuda" if torch.cuda.is_available() else "cpu").tts_model
 prefix = make_prefix(m, encode_ref(m, f"{HERE}/{V['ref']}"))
