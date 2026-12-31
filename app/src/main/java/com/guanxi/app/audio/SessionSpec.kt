@@ -42,7 +42,7 @@ data class SessionSpec(
         const val ENDLESS_MS = 12 * 3600_000L
         private const val BELL_TAIL = 9_000L
 
-        fun course(course: Course, session: CourseSession, s: Settings, startBell: String = "bowl", endBell: String = "bowl"): SessionSpec {
+        fun course(course: Course, session: CourseSession, s: Settings, startBell: String = "bowl_mid", endBell: String = "bowl_mid"): SessionSpec {
             val (voice, track) = session.trackFor(s.voice)
             val sleep = course.part == "sleep"
             return SessionSpec(
@@ -79,8 +79,10 @@ data class SessionSpec(
             )
         }
 
-        fun soundscape(mix: List<SoundLevel>) = SessionSpec(
-            kind = Kind.SOUNDSCAPE, title = "自然声音", subtitle = "正在陪伴你", totalMs = ENDLESS_MS, endless = true, mix = mix,
+        /** 纯环境音。[minutes] 为 0 时一直播放，否则到时间后用一分钟慢慢淡出。 */
+        fun soundscape(mix: List<SoundLevel>, minutes: Int = 0) = SessionSpec(
+            kind = Kind.SOUNDSCAPE, title = "自然声音", subtitle = if (minutes > 0) "$minutes 分钟后渐渐安静" else "正在陪伴你",
+            totalMs = if (minutes > 0) minutes * 60_000L else ENDLESS_MS, endless = minutes <= 0, mix = mix, fadeOutMs = 60_000,
         )
 
         const val NONE = "none"

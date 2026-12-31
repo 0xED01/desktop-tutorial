@@ -1,0 +1,163 @@
+{
+ "id": "breath_natural_3",
+ "title": "自然呼吸觉察",
+ "minutes": 3,
+ "ambience": [
+  [
+   "rainforest",
+   0.4
+  ],
+  [
+   "music",
+   0.3
+  ]
+ ],
+ "voices": {
+  "A": [
+   {
+    "text": "先不急着开始。让自己，坐稳就好。",
+    "emotion": "温暖迎接",
+    "intensity": 0.6,
+    "direction": "温暖亲切，像迎接一位刚忙完的老朋友，语速舒缓",
+    "rate_cps": 2.55,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 8.0,
+    "end": 13.106,
+    "pre_silence": 8.0,
+    "post_silence": 5.0,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "松一松手，松一松肩膀。能松多少，算多少。",
+    "emotion": "柔和放松",
+    "intensity": 0.5,
+    "direction": "声音更加柔和，语速很慢，句尾轻轻落下",
+    "rate_cps": 2.55,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 18.106,
+    "end": 24.388,
+    "pre_silence": 5.0,
+    "post_silence": 10.26,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "你的呼吸，从刚才到现在，一直都在进行。没有人催它，它也没有停下。",
+    "emotion": "平稳觉察",
+    "intensity": 0.4,
+    "direction": "平稳轻柔，不急不缓，留有余地",
+    "rate_cps": 2.75,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 34.646,
+    "end": 44.457,
+    "pre_silence": 10.26,
+    "post_silence": 6.0,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "现在，只是去看一看它。",
+    "emotion": "平稳觉察",
+    "intensity": 0.4,
+    "direction": "平稳轻柔，不急不缓，留有余地",
+    "rate_cps": 2.48,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 50.457,
+    "end": 54.093,
+    "pre_silence": 6.0,
+    "post_silence": 23.08,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "不用把它变得更深，也不用让它更慢。",
+    "emotion": "平稳觉察",
+    "intensity": 0.4,
+    "direction": "平稳轻柔，不急不缓，留有余地",
+    "rate_cps": 2.78,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 77.172,
+    "end": 82.572,
+    "pre_silence": 23.08,
+    "post_silence": 25.64,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "如果心已经跑到别处去了，知道它去了哪里，再慢慢回来。",
+    "emotion": "理解包容",
+    "intensity": 0.7,
+    "direction": "带着理解和包容，微微含笑，语气温柔",
+    "rate_cps": 2.86,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 108.216,
+    "end": 116.263,
+    "pre_silence": 25.64,
+    "post_silence": 30.77,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "好。轻轻动一动手指。",
+    "emotion": "明亮收束",
+    "intensity": 0.6,
+    "direction": "声音渐渐明亮清晰，温和有精神",
+    "rate_cps": 2.39,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 147.035,
+    "end": 150.377,
+    "pre_silence": 30.77,
+    "post_silence": 4.0,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "呼吸会继续陪着你。什么时候想起它，它都在。",
+    "emotion": "明亮收束",
+    "intensity": 0.6,
+    "direction": "声音渐渐明亮清晰，温和有精神",
+    "rate_cps": 2.74,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 154.377,
+    "end": 160.953,
+    "pre_silence": 4.0,
+    "post_silence": 4.0,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   },
+   {
+    "text": "可以，慢慢回来了。",
+    "emotion": "明亮收束",
+    "intensity": 0.6,
+    "direction": "声音渐渐明亮清晰，温和有精神",
+    "rate_cps": 2.3,
+    "gain_db": 0.0,
+    "pitch_hz": 0,
+    "start": 164.953,
+    "end": 168.0,
+    "pre_silence": 4.0,
+    "post_silence": 3.0,
+    "fade_in": 0.02,
+    "fade_out": 0.09,
+    "background": "说话时降低 6 dB，可在设置中调整"
+   }
+  ]
+ }
+}

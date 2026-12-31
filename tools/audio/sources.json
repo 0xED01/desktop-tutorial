@@ -1,0 +1,115 @@
+{
+ "field": {
+  "rainforest": {
+   "name": "森林细雨",
+   "aporee": "66409",
+   "start": 116,
+   "len": 110,
+   "title": "Sirutėnai, Lithuania, rain on leaves",
+   "by": "alas23/sala",
+   "url": "https://archive.org/details/aporee_66409_76780",
+   "license": "Public Domain Mark 1.0"
+  },
+  "roof": {
+   "name": "屋檐雨声",
+   "aporee": "66172",
+   "start": 192,
+   "len": 110,
+   "title": "42 Mt Zero Rd, Halls Gap VIC 3381, Australia - Rain on a tin roof of old shed",
+   "by": "Duane Null",
+   "url": "https://archive.org/details/aporee_66172_76498",
+   "license": "Public Domain Mark 1.0"
+  },
+  "crickets": {
+   "name": "夜晚虫鸣",
+   "aporee": "57961",
+   "start": 32,
+   "len": 110,
+   "title": "Refuge Krevatia, Μπαρμπαλά, Dion 601 00, Greece - Late night mountain insects",
+   "by": "Nikos Charalampidis",
+   "url": "https://archive.org/details/aporee_57961_66396",
+   "license": "Public Domain Mark 1.0",
+   "hp": 150,
+   "lp": 9000,
+   "lufs": -31
+  },
+  "stream": {
+   "name": "山间溪流",
+   "aporee": "30764",
+   "start": 46,
+   "len": 110,
+   "title": "Annapolis, Subd. A, NS, Canada - Running stream swirling through a carpet of red autumn leaves",
+   "by": "Peter Cusack",
+   "url": "https://archive.org/details/aporee_30764_35379",
+   "license": "Public Domain Mark 1.0"
+  },
+  "waves": {
+   "name": "海浪",
+   "aporee": "60524",
+   "start": 42,
+   "len": 110,
+   "title": "22RM+RM Povoação Velha, Cap-Vert - Varadinha beach waves",
+   "by": "Flavien Gillié",
+   "url": "https://archive.org/details/aporee_60524_69547",
+   "license": "Public Domain Mark 1.0"
+  },
+  "fire": {
+   "name": "壁炉燃烧",
+   "aporee": "60408",
+   "start": 2,
+   "len": 80,
+   "title": "Colonel's House (fireplace), Kłodzko, Poland - 944 fireplace hiss and crackling",
+   "by": "Piotrek Zyla",
+   "url": "https://archive.org/details/aporee_60408_69385",
+   "license": "Public Domain Mark 1.0",
+   "hp": 80
+  },
+  "bamboo": {
+   "name": "竹林微风",
+   "aporee": "44996",
+   "start": 2,
+   "len": 80,
+   "title": "Landrellec, 22560 Pleumeur-Bodou, France - Wind on bambou leaves [Landrellec]",
+   "by": "Yponomeutaneko !",
+   "url": "https://archive.org/details/aporee_44996_51126",
+   "license": "Public Domain Mark 1.0",
+   "hp": 110,
+   "lufs": -27
+  },
+  "birds": {
+   "name": "清晨鸟鸣",
+   "aporee": "70915",
+   "start": 86,
+   "len": 110,
+   "title": "U Dudziarza,Kościan, Polska - 1246 morning birds",
+   "by": "Piotrek Zyla",
+   "url": "https://archive.org/details/aporee_70915_82682",
+   "license": "Public Domain Mark 1.0",
+   "hp": 160,
+   "lufs": -28
+  },
+  "thunder": {
+   "name": "远处雷雨",
+   "aporee": "56829",
+   "start": 26,
+   "len": 110,
+   "title": "922 E College Ave, Appleton, WI 54911, USA - Gentle thunderstorm in Appleton WI",
+   "by": "canton",
+   "url": "https://archive.org/details/aporee_56829_65006",
+   "license": "Public Domain Mark 1.0",
+   "hp": 40
+  },
+  "snow": {
+   "name": "雪夜风声",
+   "aporee": "34636",
+   "start": 2,
+   "len": 110,
+   "title": "Punnetts Town, UK - Gusty Wind, Icy Snow",
+   "by": "Radio Aporee 上的贡献者",
+   "url": "https://archive.org/details/aporee_34636_39813",
+   "license": "Public Domain Mark 1.0",
+   "hp": 180,
+   "wind": true
+  }
+ }
+}

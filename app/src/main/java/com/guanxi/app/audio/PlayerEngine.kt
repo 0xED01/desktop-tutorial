@@ -162,6 +162,27 @@ class PlayerEngine(
         envelope = DuckEnvelope(cues.map { it[0]..it[1] }, settings.duckDb)
     }
 
+    /** 播放途中更换引导者：对齐到同一句话，再用新的声音继续，不重新计时。 */
+    fun switchVoice(voice: String) {
+        val old = _state.value.spec ?: return
+        val session = repo.courseOfSession(old.sessionId)?.session(old.sessionId) ?: return
+        val (id, track) = session.trackFor(voice)
+        if (id == old.voiceId || _state.value.extending) return
+        val pos = player.currentPosition
+        val from = old.voiceId?.let { session.tracks[it] }?.cues.orEmpty()
+        val i = from.indexOfFirst { it[1] > pos }
+        // 正在说话就从这一句重来；处在停顿中则保持与下一句的距离
+        val at = if (i < 0) pos else track.cues[i][0] - (from[i][0] - pos).coerceIn(300, track.cues[i][0])
+        val spec = old.copy(voiceId = id, voiceFile = track.file, totalMs = track.durationMs)
+        val play = player.playWhenReady
+        buildEnvelope(spec)
+        _state.value = _state.value.copy(spec = spec)
+        lastPos = at
+        player.setMediaSources(sources(spec), 0, at.coerceIn(0, spec.totalMs - 1000))
+        player.prepare()
+        player.playWhenReady = play
+    }
+
     fun toggle() = if (player.isPlaying) player.pause() else player.play()
     fun pause() = player.pause()
     fun seekTo(ms: Long) = player.seekTo(ms.coerceIn(0, _state.value.spec?.totalMs ?: 0))

@@ -88,6 +88,22 @@ def _rope(q, k, cos, sin):
     return ((q * cos + rot(q) * sin).to(dq), (k * cos + rot(k) * sin).to(dq))
 
 
+def _solve(cfm, mu, cond, steps, cfg, temperature):
+    """欧拉求解器（CFG-Zero*），与官方实现等价。曾试过在后半程沿用引导差值来提速，音质评分明显下降，已放弃。"""
+    est, b = cfm.estimator, mu.size(0)
+    x = torch.randn((b, cfm.in_channels, cond.size(2)), dtype=mu.dtype) * temperature
+    ts = torch.linspace(1, 0, steps + 1, dtype=mu.dtype)
+    ts = ts + (torch.cos(torch.pi / 2 * ts) - 1 + ts)
+    z2, mu2, c2 = torch.zeros(2 * b, dtype=mu.dtype), torch.cat((mu, torch.zeros_like(mu))), torch.cat((cond, cond))
+    for i in range(1, steps):                                     # 第 0 步按 CFG-Zero* 置零
+        t, dt = ts[i], ts[i] - ts[i + 1]
+        v, u = est(torch.cat((x, x)), mu2, t.expand(2 * b), c2, z2).split(b)
+        p, n = v.reshape(b, -1), u.reshape(b, -1)
+        st = ((p * n).sum(1) / ((n ** 2).sum(1) + 1e-8)).view(b, 1, 1)
+        x = x - dt * (u * st + cfg * (v - u * st))
+    return x
+
+
 def _embed(m, tok, ft, tm, am):
     fe = m.enc_to_lm_proj(getattr(m, "_feat_encoder_raw", m.feat_encoder)(ft))
     se = m.config.lm_config.scale_emb if m.config.lm_config.use_mup else 1.0
@@ -133,8 +149,7 @@ def synth_batch(m, items, prefix, steps=8, cfg=2.0, seed=0, temperature=1.0, max
     lat, ok = [[] for _ in range(B)], [True] * B
     for i in range(maxlen):
         mu = torch.cat((m.lm_to_dit_proj(lh), m.res_to_dit_proj(rh)), -1)
-        pf = m.feat_decoder(mu=mu, patch_size=P, cond=cond.transpose(1, 2).contiguous(),
-                            n_timesteps=steps, cfg_value=cfg, temperature=temperature).transpose(1, 2)
+        pf = _solve(m.feat_decoder, mu, cond.transpose(1, 2).contiguous(), steps, cfg, temperature).transpose(1, 2)
         for j, b in enumerate(alive.tolist()):
             lat[b].append(pf[j])
         stop = (m.stop_head(m.stop_actn(m.stop_proj(lh))).argmax(-1) == 1) & (i > 2)

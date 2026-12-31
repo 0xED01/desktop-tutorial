@@ -1,0 +1,195 @@
+{
+ "ambience": [
+  {
+   "id": "rainforest",
+   "name": "森林细雨",
+   "group": "nature",
+   "file": "audio/ambience/rainforest.opus",
+   "credit": "alas23/sala《Sirutėnai, Lithuania, rain on leaves》 https://archive.org/details/aporee_66409_76780",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "roof",
+   "name": "屋檐雨声",
+   "group": "nature",
+   "file": "audio/ambience/roof.opus",
+   "credit": "Duane Null《42 Mt Zero Rd, Halls Gap VIC 3381, Australia - Rain on a tin roof of old shed》 https://archive.org/details/aporee_66172_76498",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "crickets",
+   "name": "夜晚虫鸣",
+   "group": "nature",
+   "file": "audio/ambience/crickets.opus",
+   "credit": "Nikos Charalampidis《Refuge Krevatia, Μπαρμπαλά, Dion 601 00, Greece - Late night mountain insects》 https://archive.org/details/aporee_57961_66396",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "stream",
+   "name": "山间溪流",
+   "group": "nature",
+   "file": "audio/ambience/stream.opus",
+   "credit": "Peter Cusack《Annapolis, Subd. A, NS, Canada - Running stream swirling through a carpet of red autumn leaves》 https://archive.org/details/aporee_30764_35379",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "waves",
+   "name": "海浪",
+   "group": "nature",
+   "file": "audio/ambience/waves.opus",
+   "credit": "Flavien Gillié《22RM+RM Povoação Velha, Cap-Vert - Varadinha beach waves》 https://archive.org/details/aporee_60524_69547",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "fire",
+   "name": "壁炉燃烧",
+   "group": "nature",
+   "file": "audio/ambience/fire.opus",
+   "credit": "Piotrek Zyla《Colonel's House (fireplace), Kłodzko, Poland - 944 fireplace hiss and crackling》 https://archive.org/details/aporee_60408_69385",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 80000
+  },
+  {
+   "id": "bamboo",
+   "name": "竹林微风",
+   "group": "nature",
+   "file": "audio/ambience/bamboo.opus",
+   "credit": "Yponomeutaneko !《Landrellec, 22560 Pleumeur-Bodou, France - Wind on bambou leaves [Landrellec]》 https://archive.org/details/aporee_44996_51126",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 80000
+  },
+  {
+   "id": "birds",
+   "name": "清晨鸟鸣",
+   "group": "nature",
+   "file": "audio/ambience/birds.opus",
+   "credit": "Piotrek Zyla《U Dudziarza,Kościan, Polska - 1246 morning birds》 https://archive.org/details/aporee_70915_82682",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "thunder",
+   "name": "远处雷雨",
+   "group": "nature",
+   "file": "audio/ambience/thunder.opus",
+   "credit": "canton《922 E College Ave, Appleton, WI 54911, USA - Gentle thunderstorm in Appleton WI》 https://archive.org/details/aporee_56829_65006",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "snow",
+   "name": "雪夜风声",
+   "group": "nature",
+   "file": "audio/ambience/snow.opus",
+   "credit": "Radio Aporee 上的贡献者《Punnetts Town, UK - Gusty Wind, Icy Snow》 https://archive.org/details/aporee_34636_39813",
+   "license": "Public Domain Mark 1.0",
+   "durationMs": 110000
+  },
+  {
+   "id": "bowl",
+   "name": "颂钵",
+   "group": "nature",
+   "file": "audio/ambience/bowl.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 132000
+  },
+  {
+   "id": "white",
+   "name": "白噪声",
+   "group": "noise",
+   "file": "audio/ambience/white.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 75000
+  },
+  {
+   "id": "pink",
+   "name": "粉红噪声",
+   "group": "noise",
+   "file": "audio/ambience/pink.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 75000
+  },
+  {
+   "id": "brown",
+   "name": "棕色噪声",
+   "group": "noise",
+   "file": "audio/ambience/brown.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 75000
+  },
+  {
+   "id": "music",
+   "name": "云间",
+   "group": "music",
+   "file": "audio/ambience/music.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 181000
+  },
+  {
+   "id": "music_night",
+   "name": "夜航",
+   "group": "music",
+   "file": "audio/ambience/music_night.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 176000
+  }
+ ],
+ "bells": [
+  {
+   "id": "bowl_low",
+   "name": "低钵",
+   "group": "bell",
+   "file": "audio/bells/bowl_low.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 13000
+  },
+  {
+   "id": "bowl_mid",
+   "name": "颂钵",
+   "group": "bell",
+   "file": "audio/bells/bowl_mid.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 12000
+  },
+  {
+   "id": "bowl_high",
+   "name": "小钵",
+   "group": "bell",
+   "file": "audio/bells/bowl_high.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 9000
+  },
+  {
+   "id": "wood",
+   "name": "木鱼",
+   "group": "bell",
+   "file": "audio/bells/wood.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 2500
+  },
+  {
+   "id": "chime",
+   "name": "风铃",
+   "group": "bell",
+   "file": "audio/bells/chime.opus",
+   "credit": "本项目原创合成",
+   "license": "随本项目授权",
+   "durationMs": 9000
+  }
+ ]
+}

@@ -53,7 +53,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     // 音频已是压缩格式，存储态打包才能随机读取，拖动进度时才不会卡顿
     androidResources { noCompress += listOf("opus", "ogg", "webp"); localeFilters += listOf("zh-rCN") }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g" } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "1536m"; it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") } } }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
