@@ -28,6 +28,7 @@ a = ap.parse_args()
 A = f"{ROOT}/app/src/main/assets"
 CFG = json.load(open(f"{ROOT}/tools/voice/voices.json", encoding="utf-8"))
 EMO, VOICES = CFG["emotions"], CFG["voices"]
+PEAK = .905             # 成品音轨允许的最高峰值（约 -0.87 dBFS）
 BASE = -18.5            # 人声基准响度（LUFS）
 LEAD_BELL, LEAD, TAIL_BELL, TAIL = 8.0, 4.0, 9.0, 4.0
 ELASTIC = 8.0           # 不短于此的静默参与伸缩
@@ -81,6 +82,12 @@ def f0(x):
 def bells(c):
     b = c["meta"].get("bells", "")
     return b not in ("none", "end"), b != "none"
+
+
+def peak_of(f):
+    """解码后的真实峰值。用 32 位浮点解码，编码过冲超过满刻度时也能量到。"""
+    raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", f, "-f", "f32le", "-ac", "1", "-"])
+    return float(np.abs(np.frombuffer(raw, np.float32)).max())
 
 
 def build(job):
@@ -156,7 +163,13 @@ def build(job):
         return sid, voice, dict(file="", durationMs=round(total * 1000), cues=cues), seg, info
     out = f"audio/audition/{voice}.opus" if sid == "audition" else f"audio/voice/{voice}/{sid}.opus"
     os.makedirs(os.path.dirname(f"{A}/{out}"), exist_ok=True)
-    opus_track.encode(np.concatenate(pcm), f"{A}/{out}", "48k" if sid == "audition" else a.rate)
+    pcm = np.concatenate(pcm)
+    for _ in range(3):                                             # 低码率编码会让波峰过冲（低沉的男声最明显），超出就整条调低一点重编
+        opus_track.encode(pcm, f"{A}/{out}", "48k" if sid == "audition" else a.rate)
+        pk = peak_of(f"{A}/{out}")
+        if pk <= PEAK:
+            break
+        pcm = (pcm * (PEAK * .97 / pk)).astype(np.int16)
     real = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{A}/{out}"]))
     return sid, voice, dict(file=out, durationMs=round(real * 1000), cues=cues), seg, dict(info, size=os.path.getsize(f"{A}/{out}"))
 
