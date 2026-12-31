@@ -1,0 +1,4 @@
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class com.guanxi.app.** { *** Companion; }
+-keepclasseswithmembers class com.guanxi.app.** { kotlinx.serialization.KSerializer serializer(...); }

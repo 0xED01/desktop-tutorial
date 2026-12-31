@@ -1,0 +1,26 @@
+{
+  "model": "openbmb/VoxCPM2 (Apache-2.0)",
+  "note": "refs/*.wav 由同一模型按文字描述设计生成，是不存在于现实中的原创音色，未克隆任何真人。",
+  "voices": {
+    "A": {"name": "知夏", "style": "温暖治愈", "ref": "refs/A.wav", "seed": 11},
+    "B": {"name": "静澜", "style": "成熟沉稳", "ref": "refs/B.wav", "seed": 23},
+    "C": {"name": "云初", "style": "轻柔空灵", "ref": "refs/C.wav", "seed": 37},
+    "M": {"name": "山原", "style": "沉稳温柔", "ref": "refs/M.wav", "seed": 41}
+  },
+  "emotions": {
+    "welcome":    {"label": "温暖迎接", "intensity": 0.6, "gain": 0.0,  "direction": "温暖亲切，像迎接一位刚忙完的老朋友，语速舒缓"},
+    "warm":       {"label": "柔软祝福", "intensity": 0.7, "gain": -0.5, "direction": "满怀善意，柔软真诚，像在轻声祝福，语速很慢"},
+    "plain":      {"label": "平和讲述", "intensity": 0.4, "gain": 0.0,  "direction": "平和自然，像和朋友聊天那样慢慢说，有轻微的语气起伏"},
+    "soft":       {"label": "柔和放松", "intensity": 0.5, "gain": -1.0, "direction": "声音更加柔和，语速很慢，句尾轻轻落下"},
+    "breath":     {"label": "平稳觉察", "intensity": 0.4, "gain": -1.0, "direction": "平稳轻柔，不急不缓，留有余地"},
+    "kind":       {"label": "理解包容", "intensity": 0.7, "gain": -0.5, "direction": "带着理解和包容，微微含笑，语气温柔"},
+    "hold":       {"label": "安稳承接", "intensity": 0.7, "gain": -0.5, "direction": "沉静有力量，带着心疼和接纳，慢慢地说"},
+    "deep":       {"label": "深度静心", "intensity": 0.3, "gain": -2.5, "direction": "极轻极慢，安静，像怕打扰到对方"},
+    "bright":     {"label": "明亮收束", "intensity": 0.6, "gain": 0.0,  "direction": "声音渐渐明亮清晰，温和有精神"},
+    "morning":    {"label": "清晨唤醒", "intensity": 0.6, "gain": 0.0,  "direction": "清晨的语气，轻快温和，带一点笑意"},
+    "walk":       {"label": "清醒陪伴", "intensity": 0.5, "gain": 0.5,  "direction": "清楚自然，像并肩走路时说话，语速适中偏慢"},
+    "sleep":      {"label": "夜间低语", "intensity": 0.4, "gain": -2.0, "direction": "夜里的低声细语，非常慢，气息绵长"},
+    "kind_sleep": {"label": "夜间安抚", "intensity": 0.5, "gain": -2.0, "direction": "夜里低声安慰，温柔包容，非常慢"},
+    "sleep_deep": {"label": "渐入睡意", "intensity": 0.2, "gain": -4.0, "direction": "快要睡着时的轻声，极慢极轻，慵懒松弛"}
+  }
+}
