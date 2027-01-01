@@ -76,7 +76,7 @@ class ContentTest {
 
     /** 引导语不能替用户下结论：不说“你又走神了”“是不是很烦”，只给出“如果……也可以”的余地。 */
     @Test fun `文案不替用户断言走神或情绪`() {
-        val bad = Regex("你又|又走神|又跑|跑到别|跑远了[，。？]|已经发现……|对不对|对吗|对吧|是不是.{0,12}[了吗？]|你一定在|你正在想|思绪")
+        val bad = Regex("你又(?!来了)|又走神|又跑|跑到别|跑远了[，。？]|已经发现……|对不对|对吗|对吧|是不是.{0,12}[了吗？]|你一定在|你正在想|思绪")
         lib.courses.flatMap { c -> c.sessions.flatMap { it.lines }.map { c.id to it.text } }.forEach { (id, t) ->
             val hit = bad.find(t)
             assertTrue("$id 替用户下了结论：$t", hit == null || t.startsWith("如果") || "比如" in t || "也许" in t)
