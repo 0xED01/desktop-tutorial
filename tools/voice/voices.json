@@ -7,114 +7,50 @@
    "style": "温暖治愈",
    "ref": "refs/A.wav",
    "seed": 11,
-   "desc": "柔软、有温度，像一位熟悉的朋友"
+   "desc": "柔软、有温度，像一位熟悉的朋友",
+   "f0": 178
   },
   "B": {
    "name": "静澜",
    "style": "成熟沉稳",
    "ref": "refs/B.wav",
    "seed": 23,
-   "desc": "低一些、稳一些，像有多年经验的老师"
+   "desc": "低一些、稳一些，像有多年经验的老师",
+   "f0": 155
   },
   "C": {
    "name": "云初",
    "style": "轻柔空灵",
    "ref": "refs/C.wav",
    "seed": 37,
-   "desc": "轻而明净，留白更多"
+   "desc": "轻而明净，留白更多",
+   "f0": 232
   },
   "M": {
    "name": "山原",
    "style": "沉稳温柔",
    "ref": "refs/M.wav",
    "seed": 41,
-   "desc": "低沉安定的男声，不急不缓"
+   "desc": "低沉安定的男声，不急不缓",
+   "f0": 90
   }
  },
- "emotions": {
-  "welcome": {
-   "label": "温暖迎接",
-   "intensity": 0.6,
-   "gain": 0.0,
-   "direction": "温暖亲切，像迎接一位刚忙完的老朋友，语速舒缓"
-  },
-  "warm": {
-   "label": "柔软祝福",
-   "intensity": 0.7,
-   "gain": -0.5,
-   "direction": "满怀善意，柔软真诚，像在轻声祝福，语速很慢"
-  },
-  "plain": {
-   "label": "平和讲述",
-   "intensity": 0.4,
-   "gain": 0.0,
-   "direction": "平和自然，像和朋友聊天那样慢慢说，有轻微的语气起伏"
-  },
-  "soft": {
-   "label": "柔和放松",
-   "intensity": 0.5,
-   "gain": -1.0,
-   "direction": "声音更加柔和，语速很慢，句尾轻轻落下"
-  },
-  "breath": {
-   "label": "平稳觉察",
-   "intensity": 0.4,
-   "gain": -1.0,
-   "direction": "平稳轻柔，不急不缓，留有余地"
-  },
-  "kind": {
-   "label": "理解包容",
-   "intensity": 0.7,
-   "gain": -0.5,
-   "direction": "带着理解和包容，微微含笑，语气温柔"
-  },
-  "hold": {
-   "label": "安稳承接",
-   "intensity": 0.7,
-   "gain": -0.5,
-   "direction": "沉静有力量，带着心疼和接纳，慢慢地说"
-  },
-  "deep": {
-   "label": "深度静心",
-   "intensity": 0.3,
-   "gain": -2.5,
-   "direction": "极轻极慢，安静，像怕打扰到对方"
-  },
-  "bright": {
-   "label": "明亮收束",
-   "intensity": 0.6,
-   "gain": 0.0,
-   "direction": "声音渐渐明亮清晰，温和有精神"
-  },
-  "morning": {
-   "label": "清晨唤醒",
-   "intensity": 0.6,
-   "gain": 0.0,
-   "direction": "清晨的语气，轻快温和，带一点笑意"
-  },
-  "walk": {
-   "label": "清醒陪伴",
-   "intensity": 0.5,
-   "gain": 0.5,
-   "direction": "清楚自然，像并肩走路时说话，语速适中偏慢"
-  },
-  "sleep": {
-   "label": "夜间低语",
-   "intensity": 0.4,
-   "gain": -2.0,
-   "direction": "夜里的低声细语，非常慢，气息绵长"
-  },
-  "kind_sleep": {
-   "label": "夜间安抚",
-   "intensity": 0.5,
-   "gain": -2.0,
-   "direction": "夜里低声安慰，温柔包容，非常慢"
-  },
-  "sleep_deep": {
-   "label": "渐入睡意",
-   "intensity": 0.2,
-   "gain": -4.0,
-   "direction": "快要睡着时的轻声，极慢极轻，慵懒松弛"
-  }
+ "anchor_text": "辛苦了。接下来的这几分钟……你可以暂时，把手上的事情，放一放。感受一下……此刻，你的身体，正被稳稳地支撑着。没关系，慢慢来。",
+ "tone": "全程同一种语气：每一句都从同一段固定录音（refs）接着往下说，不逐段切换情绪指令，音色、音高、语速因此保持稳定。",
+ "sections": {
+  "welcome": "温暖迎接",
+  "warm": "柔软祝福",
+  "plain": "平和讲述",
+  "soft": "柔和放松",
+  "breath": "平稳觉察",
+  "kind": "理解包容",
+  "hold": "安稳承接",
+  "deep": "深度静心",
+  "bright": "明亮收束",
+  "morning": "清晨唤醒",
+  "walk": "清醒陪伴",
+  "sleep": "夜间低语",
+  "kind_sleep": "夜间安抚",
+  "sleep_deep": "渐入睡意"
  }
 }

@@ -162,7 +162,7 @@ fun HomeScreen(vm: AppViewModel, settings: Settings, onCourse: (String) -> Unit,
 val FLAGSHIPS = listOf("intro_01", "day_release", "emo_anxiety", "sleep_scan", "emo_overthink")
 
 private val QUOTES = listOf(
-    "念头像云，\n你是云经过的那片天空。", "不必赶路，\n此刻也是目的地。", "走神了，再回来。\n练习就是这样发生的。", "今天的呼吸，\n和昨天的并不一样。",
+    "念头像云，\n你是云经过的那片天空。", "不必赶路，\n此刻也是目的地。", "不用做到什么样子，\n这样就很好。", "今天的呼吸，\n和昨天的并不一样。",
     "什么都不做，\n也是一件值得做的事。", "雨落下来的时候，\n只是落下来。", "允许自己，\n有慢下来的时候。",
 )
 

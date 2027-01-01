@@ -152,7 +152,7 @@ fun OnboardingScreen(vm: AppViewModel, s: Settings, onDone: (startFirst: Boolean
                 if (p == 1) {
                     Text("开始之前", style = Gx.display, color = col.ink)
                     listOf(
-                        "这里没有做对做错。走神、犯困、坐不住，都是练习的一部分。", "不用强迫自己放空，也不用刻意深呼吸。想睁着眼睛，就睁着。",
+                        "这里没有做对做错。专心也好，走神也好，都可以。", "不用强迫自己放空，也不用刻意深呼吸。想睁着眼睛，就睁着。",
                         "任何时候都可以停下来。已经坐过的时间，不会白费。",
                     ).forEach { Text(it, Modifier.padding(top = 18.dp), style = Gx.quote, color = col.ink) }
                     Text(SAFETY, Modifier.padding(top = 30.dp), style = Gx.small, color = col.ink3)

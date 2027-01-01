@@ -129,11 +129,16 @@ def make_prefix(m, ref_feat):
 
 
 @torch.inference_mode()
-def synth_batch(m, items, prefix, steps=8, cfg=2.0, seed=0, temperature=1.0, max_ratio=6.0, extra_patches=0):
-    """items: 文本列表（可带 "(风格描述)" 前缀）。返回波形列表，以及是否正常停止的标记。"""
+def synth_batch(m, items, prefix, steps=8, cfg=2.0, seed=0, temperature=1.0, max_ratio=6.0, extra_patches=0, prompt=None):
+    """items: 文本列表（可带 "(风格描述)" 前缀）。返回波形列表，以及是否正常停止的标记。
+
+    prompt=(文字, 特征): 续写模式。每一句都当作从同一段固定录音接着说下去，音色、音高、语气因此保持一致。
+    """
     torch.manual_seed(seed)
     P, D, dt = m.patch_size, m.audio_vae.latent_dim, m._dtype()
-    ids = [list(m.text_tokenizer(t)) + [m.audio_start_token] for t in items]
+    pt, pf0 = prompt or ("", torch.zeros(0, P, D))
+    L = len(pf0)
+    ids = [list(m.text_tokenizer(pt + t)) + [m.audio_start_token] for t in items]
     B, T = len(ids), max(map(len, ids))
     pad = torch.tensor([T - len(i) for i in ids])
     tok = torch.tensor([[0] * (T - len(i)) + i for i in ids], dtype=torch.int32)
@@ -141,9 +146,11 @@ def synth_batch(m, items, prefix, steps=8, cfg=2.0, seed=0, temperature=1.0, max
                          for t in items])
     maxlen = int(caps.max())
     n0 = prefix[0].len
-    base, res = (c.expand(pad, n0 + T + maxlen + 1) for c in prefix)
-    ft = torch.zeros(B, T, P, D, dtype=dt)
-    enc, r = _run(m, base, res, tok, ft, torch.ones(B, T, 1, dtype=torch.int32), torch.zeros(B, T, 1, dtype=torch.int32))
+    base, res = (c.expand(pad, n0 + T + L + maxlen + 1) for c in prefix)
+    tok = F.pad(tok, (0, L))
+    ft = torch.cat((torch.zeros(B, T, P, D, dtype=dt), pf0.to(dt)[None].expand(B, -1, -1, -1)), 1)
+    tm = (torch.arange(T + L) < T).int()[None, :, None].expand(B, -1, -1)
+    enc, r = _run(m, base, res, tok, ft, tm, 1 - tm)
     lh, rh, cond = enc[:, -1], r[:, -1], ft[:, -1]
     alive = torch.arange(B)
     lat, ok = [[] for _ in range(B)], [True] * B
@@ -167,11 +174,18 @@ def synth_batch(m, items, prefix, steps=8, cfg=2.0, seed=0, temperature=1.0, max
         ce = m.enc_to_lm_proj(m.feat_encoder(pf.unsqueeze(1)))
         lh = m.fsq_layer(base.forward(ce)[:, 0])
         rh = res.forward(m.fusion_concat_proj(torch.cat((lh, ce[:, 0]), -1)).unsqueeze(1))[:, 0]
-    wavs = []
+    wavs, c = [], min(L, 3)                                       # 解码时带上前文的最后几帧，开头才不会有接缝
     for z in lat:
-        z = torch.stack(z).reshape(1, len(z) * P, D).transpose(1, 2).float()
-        wavs.append(m.audio_vae.decode(z).squeeze().float().cpu().numpy())
+        z = torch.cat((pf0[L - c:].to(dt), torch.stack(z))).reshape(1, (c + len(z)) * P, D).transpose(1, 2).float()
+        w = m.audio_vae.decode(z).squeeze().float().cpu().numpy()
+        wavs.append(w[len(w) * c // (z.size(2) // P):])
     return wavs, ok
+
+
+@torch.inference_mode()
+def encode_prompt(m, path):
+    """编码续写用的前文录音。"""
+    return m._encode_wav(path, padding_mode="left").clone()
 
 
 @torch.inference_mode()

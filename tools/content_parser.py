@@ -4,7 +4,7 @@
   === 编号 | 标题 | 时长[,时长…]          时长单位为分钟，可写多个版本
   键: 值                                   课程元数据
   ---                                      以下为正文
-  [情绪]                                   切换情绪（声音导演标记，不会被朗读）
+  [段落]                                   段落标记（只影响分段显示与统计，不改变语气，不会被朗读）
   {10,15} / {all}                          其后内容只出现在指定时长的版本里
   文本 |秒                                 一个语音片段 + 其后的静默
 """
@@ -19,8 +19,9 @@ FILES = {"01": "intro", "02": "breath", "03": "body", "04": "emotion", "05": "sl
          "07": "advanced", "08": "plan", "09": "plan"}
 
 
-def clip_key(emotion, text):
-    return hashlib.sha1(f"{emotion}|{text}".encode()).hexdigest()[:12]
+def clip_key(text):
+    """同一句话只有一条录音：整节课用同一种语气，段落标记不影响声音。"""
+    return hashlib.sha1(f"steady|{text}".encode()).hexdigest()[:12]
 
 
 def parse(files=None):
@@ -52,7 +53,7 @@ def parse(files=None):
                 m = re.match(r"^(.*?)\s*\|(\d+(?:\.\d+)?)$", l)
                 assert m, f"{f}:{n} 缺少静默时长: {l}"
                 assert "[" not in m[1] and "]" not in m[1], f"{f}:{n} 文本中含有舞台指令: {l}"
-                cur["lines"].append(dict(emotion=emo, text=m[1], pause=float(m[2]), only=only, key=clip_key(emo, m[1])))
+                cur["lines"].append(dict(emotion=emo, text=m[1], pause=float(m[2]), only=only, key=clip_key(m[1])))
     return courses
 
 

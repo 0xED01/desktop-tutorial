@@ -19,7 +19,7 @@ from content_parser import PARTS, ROOT, ambience, audition, parse, versions
 
 SR = 48000
 ap = argparse.ArgumentParser()
-ap.add_argument("--clips", default="/root/work/tts/clips")
+ap.add_argument("--clips", default="/root/work/tts/clips2")
 ap.add_argument("--only", default="")
 ap.add_argument("--jobs", type=int, default=3)
 ap.add_argument("--dev", action="store_true")
@@ -27,7 +27,7 @@ ap.add_argument("--rate", default="28k")
 a = ap.parse_args()
 A = f"{ROOT}/app/src/main/assets"
 CFG = json.load(open(f"{ROOT}/tools/voice/voices.json", encoding="utf-8"))
-EMO, VOICES = CFG["emotions"], CFG["voices"]
+SECTIONS, VOICES = CFG["sections"], CFG["voices"]
 PEAK = .905             # 成品音轨允许的最高峰值（约 -0.87 dBFS）
 BASE = -18.5            # 人声基准响度（LUFS）
 LEAD_BELL, LEAD, TAIL_BELL, TAIL = 8.0, 4.0, 9.0, 4.0
@@ -130,14 +130,14 @@ def build(job):
         pcm.append(np.zeros(max(0, n), np.int16))
 
     for i, (l, x) in enumerate(zip(lines, clips)):
-        g = EMO[l["emotion"]]["gain"]
+        g = 0
         if sleep:                                                  # 睡眠课程的声音存在感随时间递减
-            g -= 5.0 * (t / total) ** .8
+            g -= 1.5 + 5.0 * t / total
         if l["key"] in dev:
             db = 0
         else:
             m = loudness(x)
-            db = np.clip((BASE + g - m) * .85, -14, 12)            # 保留 15% 的自然强弱差
+            db = np.clip(BASE + g - m, -14, 14)                    # 每句响度对齐，不忽大忽小
             x = x * 10 ** (db / 20)
             pk = np.abs(x).max()
             if pk > .82:
@@ -151,8 +151,7 @@ def build(job):
         pcm.append((x * 32767).astype(np.int16))
         pos = n0 + len(x)
         nch = sum("\u4e00" <= ch <= "\u9fff" for ch in l["text"])
-        e = EMO[l["emotion"]]
-        seg.append(dict(text=l["text"], emotion=e["label"], intensity=e["intensity"], direction=e["direction"], rate_cps=round(nch / dur[i], 2),
+        seg.append(dict(text=l["text"], section=SECTIONS[l["emotion"]], rate_cps=round(nch / dur[i], 2),
                         gain_db=round(float(db), 1), pitch_hz=0 if l["key"] in dev else f0(x), start=round(t, 3), end=round(t + dur[i], 3),
                         pre_silence=round(lead if i == 0 else pause[i - 1], 2), post_silence=round(pause[i], 2), fade_in=.02, fade_out=fo / SR, background="说话时降低 6 dB，可在设置中调整"))
         t += dur[i] + pause[i]
@@ -176,7 +175,7 @@ def build(job):
 
 def digest(c, sid, lines, voice, minutes):
     """片段与参数都没变就不重复编码。"""
-    h = hashlib.sha1(json.dumps(["tight4", sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, EMO, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
+    h = hashlib.sha1(json.dumps(["steady1", sid, minutes, a.rate, BASE, LEAD_BELL, TAIL_BELL, ELASTIC, c["part"], c["meta"].get("bells")], ensure_ascii=False).encode())
     for l in lines:
         f = f"{a.clips}/{voice}/{l['key']}.flac"
         h.update(f"{l['key']}{l['pause']}{os.path.getmtime(f) if os.path.exists(f) else 0}".encode())
